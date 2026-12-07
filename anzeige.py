@@ -73,5 +73,5 @@ def zeige_rangliste(bohnen):
     platz = 0
     for bohne in liste:
         platz += 1
-        print(f"{platz}. {bohne['name']} - {bewertung_schnitt(bohne)} Punkte ")
+        print(f"{platz}. {bohne['name']} - {bewertung_schnitt(bohne)} Punkte")
     

@@ -1,0 +1,48 @@
+[
+    {
+        "name": "Dolce Cerrado",
+        "dosis": 18,
+        "gewicht": 31
+    },
+    {
+        "name": "Kenya AA",
+        "dosis": 17.5,
+        "gewicht": 38,
+        "bewertung": {
+            "duft": 7.0,
+            "saeure": 7.0,
+            "suesse": 7.0,
+            "koerper": 7.0,
+            "abgang": 7.0
+        }
+    },
+    {
+        "name": "Colombia",
+        "dosis": 19.0,
+        "gewicht": 40
+    },
+    {
+        "name": "Ethiopia Yirgacheffe",
+        "dosis": 18.0,
+        "gewicht": 40,
+        "bewertung": {
+            "duft": 9.0,
+            "saeure": 9.0,
+            "suesse": 8.0,
+            "koerper": 9.0,
+            "abgang": 10.0
+        }
+    },
+    {
+        "name": "Brasil Santos",
+        "dosis": 18.5,
+        "gewicht": 36,
+        "bewertung": {
+            "duft": 5.0,
+            "saeure": 4.0,
+            "suesse": 6.0,
+            "koerper": 5.0,
+            "abgang": 5.0
+        }
+    }
+]

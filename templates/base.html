@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <title>{% block titel %}Bohnen{% endblock %}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..100,400..800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <main class="inhalt">
+        {% block inhalt %}{% endblock %}
+    </main>
+
+    <nav class="tabs">
+        <a class="tab" href="{{ url_for('startseite') }}" {% if request.endpoint in ['startseite', 'bohne_detail'] %}aria-current="page"{% endif %}>
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 20h16M7 16V9M12 16V5M17 16v-4"/></svg>
+            Rangliste
+        </a>
+        <span class="tab bald">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg>
+            Neuer Bezug
+        </span>
+        <a class="tab" href="{{ url_for('vorrat') }}" {% if request.endpoint == 'vorrat' %}aria-current="page"{% endif %}>
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 8h12l-1 12H7L6 8z"/><path d="M9 8V5h6v3"/></svg>
+            Vorrat
+        </a>
+    </nav>
+</body>
+</html>

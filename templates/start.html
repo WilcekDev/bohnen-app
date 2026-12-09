@@ -1,21 +1,37 @@
-<!DOCTYPE html>
-<html lang="de">
-<head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Bohnen-App</title>
-</head>
-<body>
-    <h1>🏆 Meine Bohnen</h1>
+{% extends "base.html" %}
 
-    {% for eintrag in eintraege %}
-        <p>
-            {% if eintrag.schnitt is not none %}
-                {{ loop.index }}. {{ eintrag.name }} – {{ "%.1f"|format(eintrag.schnitt) }}
-            {% else %}
-                {{ eintrag.name }} – noch nicht bewertet
-            {% endif %}
-        </p>
-    {% endfor %}
-</body>
-</html>
+{% block titel %}Rangliste – Bohnen{% endblock %}
+
+{% block inhalt %}
+    <h1 class="seitentitel">Meine Bohnen</h1>
+    <p class="unterzeile">{{ bewertete|length }} bewertet, {{ unbewertete|length }} offen</p>
+
+    {% if bewertete %}
+        <ol class="rangliste">
+            {% for eintrag in bewertete %}
+                <li>
+                    <a class="zeile" href="{{ url_for('bohne_detail', name=eintrag.name) }}">
+                        <span class="zeile-text">
+                            <span class="zeile-info">Platz {{ loop.index }}{% if eintrag.herkunft %}, {{ eintrag.herkunft }}{% endif %}</span>
+                            <span class="zeile-name">{{ eintrag.name }}</span>
+                        </span>
+                        <span class="ring" style="--anteil: {{ eintrag.schnitt * 10 }}%">
+                            <span>{{ "%.1f"|format(eintrag.schnitt) }}</span>
+                        </span>
+                    </a>
+                </li>
+            {% endfor %}
+        </ol>
+    {% else %}
+        <p class="leer">Noch keine Bohne bewertet. Sobald du einen Bezug bewertest, erscheint sie hier.</p>
+    {% endif %}
+
+    {% if unbewertete %}
+        <h2 class="abschnitt">Noch nicht bewertet</h2>
+        <div class="pillen">
+            {% for eintrag in unbewertete %}
+                <a class="pille" href="{{ url_for('bohne_detail', name=eintrag.name) }}">{{ eintrag.name }}</a>
+            {% endfor %}
+        </div>
+    {% endif %}
+{% endblock %}

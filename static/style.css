@@ -1,0 +1,266 @@
+/* ===== Farben & Schrift (Design B1: Röster-Etikett mit Ring) ===== */
+:root {
+    --weiss: #FFFFFF;
+    --tinte: #16201B;
+    --grau: #5B6560;
+    --linie: #D5DAD6;
+    --ring-leer: #E3E8E4;
+    --gruen: #3F6A47;
+    --aus: #A9B1AC;
+
+    --schrift: "Archivo", system-ui, sans-serif;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    background: var(--weiss);
+    color: var(--tinte);
+    font-family: var(--schrift);
+    font-size: 1.0625rem;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+}
+
+a {
+    color: inherit;
+}
+
+a:focus-visible {
+    outline: 2px solid var(--gruen);
+    outline-offset: 3px;
+    border-radius: 4px;
+}
+
+/* ===== Seiteninhalt ===== */
+.inhalt {
+    max-width: 36rem;
+    margin: 0 auto;
+    padding: 1.75rem 1.5rem 7rem;   /* unten Platz für die Tab-Leiste */
+}
+
+.seitentitel {
+    font-stretch: 75%;
+    font-weight: 800;
+    font-size: 3rem;
+    line-height: 0.95;
+    letter-spacing: -0.03rem;
+    margin: 0 0 0.4rem;
+}
+
+.unterzeile {
+    color: var(--grau);
+    font-size: 0.95rem;
+    margin: 0 0 1.5rem;
+}
+
+.abschnitt {
+    font-size: 0.9rem;
+    font-weight: 400;
+    color: var(--grau);
+    margin: 2.5rem 0 0.75rem;
+}
+
+.leer {
+    color: var(--grau);
+}
+
+/* ===== Rangliste ===== */
+.rangliste {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.zeile {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    border-top: 3px solid var(--tinte);
+    padding: 0.9rem 0 1.1rem;
+    text-decoration: none;
+}
+
+.zeile-text {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 0.1rem;
+}
+
+.zeile-info {
+    font-size: 0.875rem;
+    color: var(--grau);
+}
+
+.zeile-name {
+    font-stretch: 75%;
+    font-weight: 800;
+    font-size: 1.75rem;
+    line-height: 1.05;
+}
+
+.zeile:hover .zeile-name {
+    color: var(--gruen);
+}
+
+/* Der Ring füllt sich je nach Punkten (--anteil kommt aus der Vorlage) */
+.ring {
+    width: 4rem;
+    height: 4rem;
+    flex-shrink: 0;
+    border-radius: 50%;
+    background: conic-gradient(var(--gruen) 0 var(--anteil), var(--ring-leer) 0);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.ring span {
+    width: 3.25rem;
+    height: 3.25rem;
+    border-radius: 50%;
+    background: var(--weiss);
+    color: var(--gruen);
+    font-weight: 700;
+    font-size: 1.25rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.ring.klein {
+    width: 3rem;
+    height: 3rem;
+}
+
+.ring.klein span {
+    width: 2.4rem;
+    height: 2.4rem;
+    font-size: 1rem;
+}
+
+/* Unbewertete Bohnen als Knöpfe */
+.pillen {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    border-top: 1px solid var(--linie);
+    padding-top: 0.9rem;
+}
+
+.pille {
+    text-decoration: none;
+    border: 1px solid var(--tinte);
+    border-radius: 999px;
+    padding: 0.6rem 1rem;
+    font-size: 0.95rem;
+}
+
+.pille:hover {
+    border-color: var(--gruen);
+    color: var(--gruen);
+}
+
+/* ===== Detail-Seite ===== */
+.zurueck {
+    display: inline-block;
+    color: var(--grau);
+    margin-bottom: 1.25rem;
+    text-underline-offset: 4px;
+}
+
+.eigenschaften {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem 1.5rem;
+    margin: 0;
+    border-top: 3px solid var(--tinte);
+    padding-top: 1rem;
+}
+
+.eigenschaften .breit {
+    grid-column: 1 / -1;
+}
+
+.eigenschaften dt {
+    color: var(--grau);
+    font-size: 0.875rem;
+}
+
+.eigenschaften dd {
+    margin: 0.1rem 0 0;
+    font-weight: 500;
+}
+
+.bezuege {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.bezug {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    border-top: 1px solid var(--linie);
+    padding: 0.8rem 0;
+}
+
+.bezug-text {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+}
+
+.bezug-rezept {
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+}
+
+.bezug-details {
+    color: var(--grau);
+    font-size: 0.9rem;
+}
+
+.ohne-wertung {
+    color: var(--aus);
+    font-size: 0.9rem;
+}
+
+/* ===== Tab-Leiste unten ===== */
+.tabs {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    background: var(--weiss);
+    border-top: 1px solid var(--linie);
+    padding: 0.6rem 0 calc(0.6rem + env(safe-area-inset-bottom));
+    font-size: 0.8rem;
+    text-align: center;
+}
+
+.tab {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.2rem;
+    min-height: 2.75rem;
+    color: var(--grau);
+    text-decoration: none;
+}
+
+.tab[aria-current="page"] {
+    color: var(--gruen);
+    font-weight: 700;
+}
+
+.tab.bald {
+    color: var(--aus);
+}

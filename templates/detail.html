@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+
+{% block titel %}{{ bohne.name }} – Bohnen{% endblock %}
+
+{% block inhalt %}
+    <a class="zurueck" href="{{ url_for('startseite') }}">Zurück zur Rangliste</a>
+
+    <h1 class="seitentitel">{{ bohne.name }}</h1>
+    <p class="unterzeile">
+        {% if bohne.roester or bohne.herkunft %}
+            {{ bohne.roester }}{% if bohne.roester and bohne.herkunft %}, {% endif %}{{ bohne.herkunft }}
+        {% else %}
+            Röster und Herkunft noch nicht eingetragen
+        {% endif %}
+    </p>
+
+    <dl class="eigenschaften">
+        <div><dt>Röster</dt><dd>{{ bohne.roester or "–" }}</dd></div>
+        <div><dt>Herkunft</dt><dd>{{ bohne.herkunft or "–" }}</dd></div>
+        <div><dt>Anbaugebiet</dt><dd>{{ bohne.anbaugebiet or "–" }}</dd></div>
+        <div><dt>Sorte</dt><dd>{{ bohne.sorte or "–" }}</dd></div>
+        <div><dt>Mühle</dt><dd>{{ bohne.muehle or "–" }}</dd></div>
+        <div>
+            <dt>Vorrat</dt>
+            <dd>{% if bohne.vorrat_g is none %}noch nicht eingegeben{% else %}{{ bohne.vorrat_g }} g{% endif %}</dd>
+        </div>
+        <div class="breit"><dt>Cupping Notes</dt><dd>{{ bohne.cupping_notes|join(", ") or "–" }}</dd></div>
+    </dl>
+
+    <h2 class="abschnitt">Bezüge</h2>
+    {% if bezuege %}
+        <ul class="bezuege">
+            {% for eintrag in bezuege %}
+                <li class="bezug">
+                    <span class="bezug-text">
+                        <span class="bezug-rezept">{{ eintrag.bezug.dosis }} g → {{ eintrag.bezug.gewicht }} g</span>
+                        <span class="bezug-details">
+                            {{ eintrag.bezug.datum or "ohne Datum" }}{% if eintrag.bezug.mahlgrad %}, Mahlgrad {{ eintrag.bezug.mahlgrad }}{% endif %}{% if eintrag.bezug.dauer %}, {{ eintrag.bezug.dauer }} s{% endif %}
+                        </span>
+                    </span>
+                    {% if eintrag.schnitt is none %}
+                        <span class="ohne-wertung">nicht bewertet</span>
+                    {% else %}
+                        <span class="ring klein" style="--anteil: {{ eintrag.schnitt * 10 }}%">
+                            <span>{{ "%.1f"|format(eintrag.schnitt) }}</span>
+                        </span>
+                    {% endif %}
+                </li>
+            {% endfor %}
+        </ul>
+    {% else %}
+        <p class="leer">Noch keine Bezüge für diese Bohne.</p>
+    {% endif %}
+{% endblock %}

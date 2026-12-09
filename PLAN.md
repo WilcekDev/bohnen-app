@@ -39,7 +39,10 @@ bohne = {
     "anbaugebiet": "Nyeri",
     "sorte": "SL28, SL34",
     "typ": "Single Origin",                  # oder "Blend"
-    "anteile": {"arabica": 100},             # Summe muss 100 sein
+    "anteile": {"arabica": 100},             # Summe muss 100 sein, z. B. auch:
+                                             # {"robusta": 100}
+                                             # {"arabica": 80, "robusta": 20}
+                                             # {"arabica": 70, "liberica": 30}
     "cupping_notes": ["Johannisbeere", "Zitrus"],
     "muehle": "DF54",
     "vorrat_g": 300,                         # wird direkt gespeichert
@@ -55,6 +58,7 @@ bohne = {
             "gewicht": 38,
             "temperatur": "mittel",          # Text: Stufe oder Grad
             "bewertung": {"duft": 7, "saeure": 6, "suesse": 8, "koerper": 7, "abgang": 7},
+            "geschmack": ["Säure", "Zitrus"],  # was ICH rausschmecke
             "notiz": "etwas sauer, feiner mahlen"
         }
     ]
@@ -68,6 +72,7 @@ Entscheidungen dazu:
 - **Röster-Rezept und Bezug haben dieselben Schlüssel**, damit Soll und Ist direkt verglichen werden können.
 - **Temperatur als Text**, damit sowohl Stufen („mittel“) als auch Grad („93 °C“) passen.
 - **Anteile als Dict** statt einzelner Felder, damit jede Mischung möglich ist und nichts über 100 % ergeben kann.
+- **Zwei Arten von Geschmacksnoten:** `cupping_notes` an der Bohne = was der Röster verspricht; `geschmack` am Bezug = was ich tatsächlich schmecke. Der Dial-in-Berater kann beides vergleichen.
 
 ## Phasen
 

@@ -51,4 +51,8 @@
     {% else %}
         <p class="leer">Noch keine Bezüge für diese Bohne.</p>
     {% endif %}
+        <form class="loeschen" method="post" action="{{ url_for('bohne_loeschen', name=bohne.name) }}"
+          onsubmit="return confirm('Diese Bohne wirklich löschen?');">
+        <button class="knopf-gefahr" type="submit">Bohne löschen</button>
+    </form>
 {% endblock %}

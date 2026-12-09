@@ -49,6 +49,17 @@ def bohne_detail(name):
     return render_template("detail.html", bohne=bohne, bezuege=bezuege)
 
 
+@app.route("/bohne/<name>/loeschen", methods=["POST"])
+def bohne_loeschen(name):
+    bohnen = lade_bohnen()                 # 1. laden und auffangen
+    bohne = finde_bohne(bohnen, name)      # 2. in DIESER Liste suchen
+    if bohne is None:                      #    nicht gefunden?
+        abort(404)                         #    → 404
+    bohnen.remove(bohne)                   # 3. aus der Liste entfernen
+    speichere_bohnen(bohnen)               # 4. in die Datei schreiben
+    return redirect(url_for("startseite")) # 5. zurück zur Rangliste
+
+
 @app.route("/vorrat")
 def vorrat():
     return "<h1>📦 Mein Vorrat</h1><p>Kommt bald!</p>"

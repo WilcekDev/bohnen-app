@@ -385,3 +385,24 @@ a:focus-visible {
     background: var(--gruen);
     color: var(--weiss);
 }
+/* ===== Löschen ===== */
+.loeschen {
+    margin-top: 3rem;
+}
+
+.knopf-gefahr {
+    font: inherit;
+    font-weight: 700;
+    width: 100%;
+    min-height: 3rem;
+    border: 2px solid #A3243B;
+    border-radius: 999px;
+    background: transparent;
+    color: #A3243B;
+    cursor: pointer;
+}
+
+.knopf-gefahr:hover {
+    background: #A3243B;
+    color: #FFFFFF;
+}

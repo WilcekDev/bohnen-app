@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Bohnen-App</title>
+</head>
+<body>
+    <h1>🏆 Meine Bohnen</h1>
+
+    {% for eintrag in eintraege %}
+        <p>
+            {% if eintrag.schnitt is not none %}
+                {{ loop.index }}. {{ eintrag.name }} – {{ "%.1f"|format(eintrag.schnitt) }}
+            {% else %}
+                {{ eintrag.name }} – noch nicht bewertet
+            {% endif %}
+        </p>
+    {% endfor %}
+</body>
+</html>

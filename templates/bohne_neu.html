@@ -1,0 +1,93 @@
+{% extends "base.html" %}
+
+{% block titel %}Neue Bohne – Bohnen{% endblock %}
+
+{% block inhalt %}
+    <a class="zurueck" href="{{ url_for('startseite') }}">Zurück zur Rangliste</a>
+    <h1 class="seitentitel">Neue Bohne</h1>
+    <p class="unterzeile">Nur der Name ist Pflicht. Alles andere kannst du später ergänzen.</p>
+
+    {% if fehler %}
+        <div class="fehlerbox" role="alert">
+            <p>Bitte korrigieren:</p>
+            <ul>
+                {% for meldung in fehler %}
+                    <li>{{ meldung }}</li>
+                {% endfor %}
+            </ul>
+        </div>
+    {% endif %}
+
+    <form class="formular" method="post">
+        <fieldset>
+            <legend>Die Bohne</legend>
+            <label>Name
+                <input name="name" value="{{ werte.get('name', '') }}" required>
+            </label>
+            <label>Röster
+                <input name="roester" value="{{ werte.get('roester', '') }}">
+            </label>
+            <div class="zweispaltig">
+                <label>Herkunft
+                    <input name="herkunft" value="{{ werte.get('herkunft', '') }}">
+                </label>
+                <label>Anbaugebiet
+                    <input name="anbaugebiet" value="{{ werte.get('anbaugebiet', '') }}">
+                </label>
+            </div>
+            <label>Sorte
+                <input name="sorte" value="{{ werte.get('sorte', '') }}" placeholder="z. B. SL28, SL34">
+            </label>
+            <label>Typ
+                <select name="typ">
+                    <option value="" {% if not werte.get('typ') %}selected{% endif %}>nicht angegeben</option>
+                    <option value="Single Origin" {% if werte.get('typ') == 'Single Origin' %}selected{% endif %}>Single Origin</option>
+                    <option value="Blend" {% if werte.get('typ') == 'Blend' %}selected{% endif %}>Blend</option>
+                </select>
+            </label>
+            <div class="zweispaltig">
+                <label>Arabica in %
+                    <input name="arabica" inputmode="decimal" value="{{ werte.get('arabica', '') }}">
+                </label>
+                <label>Robusta in %
+                    <input name="robusta" inputmode="decimal" value="{{ werte.get('robusta', '') }}">
+                </label>
+            </div>
+            <label>Cupping Notes laut Röster, mit Komma getrennt
+                <input name="cupping_notes" value="{{ werte.get('cupping_notes', '') }}" placeholder="z. B. Johannisbeere, Zitrus">
+            </label>
+        </fieldset>
+
+        <fieldset>
+            <legend>Rezept vom Röster</legend>
+            <div class="zweispaltig">
+                <label>Dosis in g
+                    <input name="rezept_dosis" inputmode="decimal" value="{{ werte.get('rezept_dosis', '') }}">
+                </label>
+                <label>Gewicht in g
+                    <input name="rezept_gewicht" inputmode="decimal" value="{{ werte.get('rezept_gewicht', '') }}">
+                </label>
+                <label>Dauer in s
+                    <input name="rezept_dauer" inputmode="decimal" value="{{ werte.get('rezept_dauer', '') }}">
+                </label>
+                <label>Temperatur
+                    <input name="rezept_temperatur" value="{{ werte.get('rezept_temperatur', '') }}" placeholder="93 °C oder mittel">
+                </label>
+            </div>
+        </fieldset>
+
+        <fieldset>
+            <legend>Bei dir zu Hause</legend>
+            <div class="zweispaltig">
+                <label>Mühle
+                    <input name="muehle" value="{{ werte.get('muehle', '') }}">
+                </label>
+                <label>Vorrat in g
+                    <input name="vorrat_g" inputmode="decimal" value="{{ werte.get('vorrat_g', '') }}">
+                </label>
+            </div>
+        </fieldset>
+
+        <button class="knopf" type="submit">Bohne speichern</button>
+    </form>
+{% endblock %}

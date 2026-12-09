@@ -1,7 +1,8 @@
 
-from flask import Flask, render_template, abort
-from datei import lade_bohnen
+from flask import Flask, render_template, abort, request, redirect, url_for
+from datei import lade_bohnen, speichere_bohnen
 from helfer import rangliste, bester_schnitt, finde_bohne, bewertung_schnitt
+from formular import bohne_aus_formular
 
 app = Flask(__name__)
 
@@ -21,6 +22,20 @@ def startseite():
         else:
             bewertete.append(eintrag)
     return render_template("start.html", bewertete=bewertete, unbewertete=unbewertete)
+
+
+@app.route("/bohne/neu", methods=["GET", "POST"])
+def bohne_neu():
+    if request.method == "POST":
+        bohnen = lade_bohnen()
+        neue_bohne, fehler = bohne_aus_formular(request.form, bohnen)
+        if fehler:
+            return render_template("bohne_neu.html", fehler=fehler, werte=request.form)
+        bohnen.append(neue_bohne)
+        speichere_bohnen(bohnen)
+        return redirect(url_for("bohne_detail", name=neue_bohne["name"]))
+    return render_template("bohne_neu.html", fehler=[], werte={})
+
 
 
 @app.route("/bohne/<name>")

@@ -3,7 +3,10 @@
 {% block titel %}Rangliste – Bohnen{% endblock %}
 
 {% block inhalt %}
-    <h1 class="seitentitel">Meine Bohnen</h1>
+    <div class="kopfzeile">
+        <h1 class="seitentitel">Meine Bohnen</h1>
+        <a class="knopf-klein" href="{{ url_for('bohne_neu') }}">+ Bohne</a>
+    </div>
     <p class="unterzeile">{{ bewertete|length }} bewertet, {{ unbewertete|length }} offen</p>
 
     {% if bewertete %}

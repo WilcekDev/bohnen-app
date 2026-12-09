@@ -141,5 +141,19 @@
                 "notiz": ""
             }
         ]
+    },
+    {
+        "name": "Little Flower",
+        "roester": "19 grams",
+        "herkunft": "",
+        "anbaugebiet": "",
+        "sorte": "",
+        "typ": "",
+        "anteile": {},
+        "cupping_notes": [],
+        "muehle": "",
+        "vorrat_g": null,
+        "roester_rezept": {},
+        "bezuege": []
     }
 ]

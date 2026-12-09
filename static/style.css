@@ -264,3 +264,124 @@ a:focus-visible {
 .tab.bald {
     color: var(--aus);
 }
+
+/* ===== Formular ===== */
+.formular fieldset {
+    border: 0;
+    border-top: 3px solid var(--tinte);
+    margin: 0 0 1.75rem;
+    padding: 0.9rem 0 0;
+    min-width: 0;           /* sonst wird das Formular am Handy zu breit */
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+.formular legend {
+    font-stretch: 75%;
+    font-weight: 800;
+    font-size: 1.5rem;
+    padding: 0 0 0.5rem;
+    float: left;
+    width: 100%;
+}
+
+.formular label {
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+    font-size: 0.9rem;
+    color: var(--grau);
+}
+
+.formular input,
+.formular select {
+    font: inherit;
+    font-size: 1.0625rem;   /* ab 16px zoomt das iPhone nicht beim Tippen */
+    color: var(--tinte);
+    background: var(--weiss);
+    border: 1px solid var(--linie);
+    border-radius: 0.5rem;
+    padding: 0.7rem 0.8rem;
+    min-height: 2.75rem;
+    width: 100%;
+    min-width: 0;
+}
+
+.formular input:focus,
+.formular select:focus {
+    outline: 2px solid var(--gruen);
+    outline-offset: 1px;
+    border-color: var(--gruen);
+}
+
+.zweispaltig {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1rem;
+}
+
+.knopf {
+    font: inherit;
+    font-weight: 700;
+    font-size: 1.0625rem;
+    width: 100%;
+    min-height: 3.25rem;
+    border: 0;
+    border-radius: 999px;
+    background: var(--gruen);
+    color: var(--weiss);
+    cursor: pointer;
+}
+
+.knopf:hover {
+    background: var(--tinte);
+}
+
+.knopf:focus-visible {
+    outline: 2px solid var(--tinte);
+    outline-offset: 3px;
+}
+
+.fehlerbox {
+    border: 2px solid #A3243B;
+    border-radius: 0.75rem;
+    padding: 0.75rem 1rem;
+    margin-bottom: 1.5rem;
+    color: #7A1B2D;
+}
+
+.fehlerbox p {
+    margin: 0 0 0.25rem;
+    font-weight: 700;
+}
+
+.fehlerbox ul {
+    margin: 0;
+    padding-left: 1.2rem;
+}
+
+/* Knopf "Neue Bohne" auf der Startseite */
+.kopfzeile {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 1rem;
+}
+
+.knopf-klein {
+    flex-shrink: 0;
+    text-decoration: none;
+    font-weight: 700;
+    font-size: 0.95rem;
+    border: 2px solid var(--gruen);
+    color: var(--gruen);
+    border-radius: 999px;
+    padding: 0.55rem 1rem;
+    margin-top: 0.4rem;
+}
+
+.knopf-klein:hover {
+    background: var(--gruen);
+    color: var(--weiss);
+}

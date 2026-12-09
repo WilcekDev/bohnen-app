@@ -30,13 +30,15 @@ def liste_aus_text(text):
     return ergebnis
 
 
-def bohne_aus_formular(formular, bohnen):
+def bohne_aus_formular(formular, bohnen, alter_name=None):
+    # alter_name: beim Bearbeiten der bisherige Name, beim Neu-Anlegen None
     fehler = []
 
     name = formular.get("name", "").strip()
+    gefunden = finde_bohne(bohnen, name)
     if name == "":
         fehler.append("Name: Bitte einen Namen eingeben.")
-    elif finde_bohne(bohnen, name) is not None:
+    elif gefunden is not None and gefunden["name"] != alter_name:
         fehler.append(f"Name: „{name}“ gibt es schon.")
 
     anteile = {}
@@ -80,3 +82,33 @@ def bohne_aus_formular(formular, bohnen):
         "bezuege": [],
     }
     return bohne, fehler
+
+
+def zahl_als_text(zahl):
+    # 18.0 → "18", 17.5 → "17.5", None → ""
+    if zahl is None:
+        return ""
+    return f"{zahl:g}"
+
+
+def bohne_zu_formular(bohne):
+    # Umgekehrte Richtung: Bohne → Texte fürs vorausgefüllte Formular
+    anteile = bohne.get("anteile", {})
+    rezept = bohne.get("roester_rezept", {})
+    return {
+        "name": bohne["name"],
+        "roester": bohne.get("roester", ""),
+        "herkunft": bohne.get("herkunft", ""),
+        "anbaugebiet": bohne.get("anbaugebiet", ""),
+        "sorte": bohne.get("sorte", ""),
+        "typ": bohne.get("typ", ""),
+        "arabica": zahl_als_text(anteile.get("arabica")),
+        "robusta": zahl_als_text(anteile.get("robusta")),
+        "cupping_notes": ", ".join(bohne.get("cupping_notes", [])),
+        "muehle": bohne.get("muehle", ""),
+        "vorrat_g": zahl_als_text(bohne.get("vorrat_g")),
+        "rezept_dosis": zahl_als_text(rezept.get("dosis")),
+        "rezept_gewicht": zahl_als_text(rezept.get("gewicht")),
+        "rezept_dauer": zahl_als_text(rezept.get("dauer")),
+        "rezept_temperatur": rezept.get("temperatur", ""),
+    }

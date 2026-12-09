@@ -5,7 +5,10 @@
 {% block inhalt %}
     <a class="zurueck" href="{{ url_for('startseite') }}">Zurück zur Rangliste</a>
 
-    <h1 class="seitentitel">{{ bohne.name }}</h1>
+        <div class="kopfzeile">
+        <h1 class="seitentitel">{{ bohne.name }}</h1>
+        <a class="knopf-klein" href="{{ url_for('bohne_bearbeiten', name=bohne.name) }}">Bearbeiten</a>
+    </div>
     <p class="unterzeile">
         {% if bohne.roester or bohne.herkunft %}
             {{ bohne.roester }}{% if bohne.roester and bohne.herkunft %}, {% endif %}{{ bohne.herkunft }}

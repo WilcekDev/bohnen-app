@@ -1,11 +1,17 @@
 {% extends "base.html" %}
 
-{% block titel %}Neue Bohne – Bohnen{% endblock %}
+{% block titel %}{% if bohne %}{{ bohne.name }} bearbeiten{% else %}Neue Bohne{% endif %} – Bohnen{% endblock %}
 
 {% block inhalt %}
-    <a class="zurueck" href="{{ url_for('startseite') }}">Zurück zur Rangliste</a>
-    <h1 class="seitentitel">Neue Bohne</h1>
-    <p class="unterzeile">Nur der Name ist Pflicht. Alles andere kannst du später ergänzen.</p>
+    {% if bohne %}
+        <a class="zurueck" href="{{ url_for('bohne_detail', name=bohne.name) }}">Zurück zur Bohne</a>
+        <h1 class="seitentitel">{{ bohne.name }} bearbeiten</h1>
+        <p class="unterzeile">Deine Bezüge bleiben erhalten.</p>
+    {% else %}
+        <a class="zurueck" href="{{ url_for('startseite') }}">Zurück zur Rangliste</a>
+        <h1 class="seitentitel">Neue Bohne</h1>
+        <p class="unterzeile">Nur der Name ist Pflicht. Alles andere kannst du später ergänzen.</p>
+    {% endif %}
 
     {% if fehler %}
         <div class="fehlerbox" role="alert">
@@ -88,6 +94,6 @@
             </div>
         </fieldset>
 
-        <button class="knopf" type="submit">Bohne speichern</button>
+        <button class="knopf" type="submit">{% if bohne %}Änderungen speichern{% else %}Bohne speichern{% endif %}</button>
     </form>
 {% endblock %}

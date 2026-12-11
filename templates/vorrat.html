@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+
+{% block titel %}Vorrat – Bohnen{% endblock %}
+
+{% block inhalt %}
+    <h1 class="seitentitel">Mein Vorrat</h1>
+    <p class="unterzeile">Bei jedem Bezug wird die Dosis automatisch abgezogen.</p>
+
+    {% macro menge_aendern(eintrag) %}
+        {% if eingeloggt %}
+            <div class="menge-bereich">
+                <form class="menge-form" method="post" action="{{ url_for('vorrat_setzen', name=eintrag.name) }}">
+                    <input type="hidden" name="aktion" value="dazu">
+                    <label class="menge-label">Neue Packung in g
+                        <input name="menge" inputmode="decimal" placeholder="z. B. 250">
+                    </label>
+                    <button class="knopf-klein" type="submit">+ Nachfüllen</button>
+                </form>
+                {% if eintrag.menge is not none %}
+                    <details class="korrigieren">
+                        <summary>Menge stimmt nicht? Korrigieren</summary>
+                        <form class="menge-form" method="post" action="{{ url_for('vorrat_setzen', name=eintrag.name) }}">
+                            <input type="hidden" name="aktion" value="setzen">
+                            <label class="menge-label">Tatsächlich noch da, in g
+                                <input name="menge" inputmode="decimal" placeholder="z. B. 38">
+                            </label>
+                            <button class="knopf-klein" type="submit">Speichern</button>
+                        </form>
+                    </details>
+                {% endif %}
+            </div>
+        {% endif %}
+    {% endmacro %}
+
+    {% if im_vorrat %}
+        <ul class="vorrat-liste">
+            {% for eintrag in im_vorrat %}
+                <li class="vorrat-zeile">
+                    <a class="vorrat-name" href="{{ url_for('bohne_detail', name=eintrag.name) }}">{{ eintrag.name }}</a>
+                    <span class="vorrat-menge">{{ "%g"|format(eintrag.menge) }} g</span>
+                    {% if eintrag.bezuege_uebrig is not none %}
+                        <span class="vorrat-info">reicht noch für etwa {{ eintrag.bezuege_uebrig }} Bezüge</span>
+                    {% endif %}
+                    {{ menge_aendern(eintrag) }}
+                </li>
+            {% endfor %}
+        </ul>
+    {% else %}
+        <p class="leer">Gerade keine Bohne im Vorrat. Trag unten eine Menge ein, wenn du eine neue Packung hast.</p>
+    {% endif %}
+
+    {% if leer %}
+        <h2 class="abschnitt">Aufgebraucht</h2>
+        <ul class="vorrat-liste ruhig">
+            {% for eintrag in leer %}
+                <li class="vorrat-zeile">
+                    <a class="vorrat-name" href="{{ url_for('bohne_detail', name=eintrag.name) }}">{{ eintrag.name }}</a>
+                    <span class="vorrat-menge">0 g</span>
+                    {{ menge_aendern(eintrag) }}
+                </li>
+            {% endfor %}
+        </ul>
+    {% endif %}
+
+    {% if unbekannt %}
+        <h2 class="abschnitt">Menge noch nicht eingetragen</h2>
+        <ul class="vorrat-liste ruhig">
+            {% for eintrag in unbekannt %}
+                <li class="vorrat-zeile">
+                    <a class="vorrat-name" href="{{ url_for('bohne_detail', name=eintrag.name) }}">{{ eintrag.name }}</a>
+                    <span class="vorrat-menge">–</span>
+                    {{ menge_aendern(eintrag) }}
+                </li>
+            {% endfor %}
+        </ul>
+    {% endif %}
+{% endblock %}

@@ -1,0 +1,116 @@
+{% extends "base.html" %}
+
+{% block titel %}Neuer Bezug – Bohnen{% endblock %}
+
+{% block inhalt %}
+    <h1 class="seitentitel">Neuer Bezug</h1>
+    <p class="unterzeile">Dosis und Gewicht sind Pflicht, der Rest ist freiwillig.</p>
+
+    {% if fehler %}
+        <div class="fehlerbox" role="alert">
+            <p>Bitte korrigieren:</p>
+            <ul>
+                {% for meldung in fehler %}
+                    <li>{{ meldung }}</li>
+                {% endfor %}
+            </ul>
+        </div>
+    {% endif %}
+
+    <form class="formular" method="post">
+        <fieldset>
+            <legend>Bohne und Rezept</legend>
+            <label>Bohne
+                <select name="bohne" required>
+                    <option value="" {% if not werte.get('bohne') %}selected{% endif %}>Bitte wählen</option>
+                    {% for name in namen %}
+                        <option value="{{ name }}" {% if werte.get('bohne', '')|lower == name|lower %}selected{% endif %}>{{ name }}</option>
+                    {% endfor %}
+                </select>
+            </label>
+            <div class="zweispaltig">
+                <label>Dosis in g
+                    <input name="dosis" inputmode="decimal" value="{{ werte.get('dosis', '') }}" required>
+                </label>
+                <label>Mahlgrad
+                    <input name="mahlgrad" inputmode="decimal" value="{{ werte.get('mahlgrad', '') }}">
+                </label>
+            </div>
+            <label>Temperatur
+                <input name="temperatur" value="{{ werte.get('temperatur', '') }}" placeholder="93 °C oder mittel">
+            </label>
+        </fieldset>
+
+        <fieldset>
+            <legend>Bezug</legend>
+            <div class="stoppuhr">
+                <output class="stoppuhr-anzeige" id="anzeige" aria-live="off">0.0</output>
+                <span class="stoppuhr-einheit">Sekunden</span>
+                <button class="knopf" type="button" id="stoppuhr-knopf">Start</button>
+            </div>
+            <div class="zweispaltig">
+                <label>Dauer in s
+                    <input name="dauer" id="dauer" inputmode="decimal" value="{{ werte.get('dauer', '') }}">
+                </label>
+                <label>Gewicht in g
+                    <input name="gewicht" inputmode="decimal" value="{{ werte.get('gewicht', '') }}" required>
+                </label>
+            </div>
+        </fieldset>
+
+        <fieldset>
+            <legend>Bewertung</legend>
+            <p class="hinweis">Jeweils 1 bis 10. Alle leer lassen, wenn du diesen Bezug nicht bewerten willst.</p>
+            <div class="zweispaltig">
+                {% for kategorie in kategorien %}
+                    <label>{{ {"duft": "Duft", "saeure": "Säure", "suesse": "Süße", "koerper": "Körper", "abgang": "Abgang"}[kategorie] }}
+                        <input name="{{ kategorie }}" inputmode="decimal" value="{{ werte.get(kategorie, '') }}">
+                    </label>
+                {% endfor %}
+            </div>
+            <label>Was schmeckst du? Mit Komma getrennt
+                <input name="geschmack" value="{{ werte.get('geschmack', '') }}" placeholder="z. B. Zitrus, Karamell">
+            </label>
+            <label>Notiz
+                <input name="notiz" value="{{ werte.get('notiz', '') }}" placeholder="z. B. etwas sauer, feiner mahlen">
+            </label>
+        </fieldset>
+
+        <button class="knopf" type="submit">Bezug speichern</button>
+    </form>
+
+    <script>
+        // Stoppuhr: läuft im Browser, zählt live hoch und trägt am Ende die Zeit ins Feld "Dauer" ein
+        const anzeige = document.getElementById("anzeige");
+        const knopf = document.getElementById("stoppuhr-knopf");
+        const dauerFeld = document.getElementById("dauer");
+        let startzeit = null;
+        let takt = null;
+
+        function sekundenSeitStart() {
+            return (performance.now() - startzeit) / 1000;
+        }
+
+        knopf.addEventListener("click", function () {
+            if (takt === null) {
+                // Start (oder Neustart)
+                startzeit = performance.now();
+                anzeige.textContent = "0.0";
+                takt = setInterval(function () {
+                    anzeige.textContent = sekundenSeitStart().toFixed(1);
+                }, 100);
+                knopf.textContent = "Stopp";
+                knopf.classList.add("laeuft");
+            } else {
+                // Stopp
+                clearInterval(takt);
+                takt = null;
+                const sekunden = sekundenSeitStart().toFixed(1);
+                anzeige.textContent = sekunden;
+                dauerFeld.value = sekunden;
+                knopf.textContent = "Neu starten";
+                knopf.classList.remove("laeuft");
+            }
+        });
+    </script>
+{% endblock %}

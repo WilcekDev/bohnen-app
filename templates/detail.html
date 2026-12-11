@@ -33,6 +33,9 @@
     </dl>
 
     <h2 class="abschnitt">Bezüge</h2>
+    {% if eingeloggt %}
+        <a class="knopf-klein knopf-bezug" href="{{ url_for('bezug_neu', bohne=bohne.name) }}">+ Neuer Bezug</a>
+    {% endif %}
     {% if bezuege %}
         <ul class="bezuege">
             {% for eintrag in bezuege %}
@@ -40,8 +43,14 @@
                     <span class="bezug-text">
                         <span class="bezug-rezept">{{ eintrag.bezug.dosis }} g → {{ eintrag.bezug.gewicht }} g</span>
                         <span class="bezug-details">
-                            {{ eintrag.bezug.datum or "ohne Datum" }}{% if eintrag.bezug.mahlgrad %}, Mahlgrad {{ eintrag.bezug.mahlgrad }}{% endif %}{% if eintrag.bezug.dauer %}, {{ eintrag.bezug.dauer }} s{% endif %}
+                            {{ eintrag.bezug.datum or "ohne Datum" }}{% if eintrag.bezug.mahlgrad %}, Mahlgrad {{ eintrag.bezug.mahlgrad }}{% endif %}{% if eintrag.bezug.dauer %}, {{ eintrag.bezug.dauer }} s{% endif %}{% if eintrag.bezug.temperatur %}, {{ eintrag.bezug.temperatur }}{% endif %}
                         </span>
+                        {% if eintrag.bezug.geschmack %}
+                            <span class="bezug-details">Geschmack: {{ eintrag.bezug.geschmack|join(", ") }}</span>
+                        {% endif %}
+                        {% if eintrag.bezug.notiz %}
+                            <span class="bezug-notiz">{{ eintrag.bezug.notiz }}</span>
+                        {% endif %}
                     </span>
                     {% if eintrag.schnitt is none %}
                         <span class="ohne-wertung">nicht bewertet</span>

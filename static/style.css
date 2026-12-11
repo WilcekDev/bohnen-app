@@ -435,3 +435,161 @@ a:focus-visible {
 .formular > label + .knopf {
     margin-top: 1.5rem;
 }
+
+/* ===== Stoppuhr ===== */
+.stoppuhr {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: baseline;
+    gap: 0.25rem 1rem;
+    padding: 0.5rem 0 0.25rem;
+}
+
+.stoppuhr-anzeige {
+    font-stretch: 75%;
+    font-weight: 800;
+    font-size: 5rem;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+}
+
+.stoppuhr-einheit {
+    color: var(--grau);
+    align-self: end;
+    padding-bottom: 0.6rem;
+}
+
+.stoppuhr .knopf {
+    grid-column: 1 / -1;
+}
+
+.knopf.laeuft {
+    background: var(--tinte);
+}
+
+.hinweis {
+    margin: 0;
+    font-size: 0.9rem;
+    color: var(--grau);
+}
+
+/* Geschmack und Notiz beim Bezug */
+.bezug-notiz {
+    color: var(--grau);
+    font-size: 0.9rem;
+    font-style: italic;
+}
+
+.knopf-bezug {
+    display: inline-block;
+    margin: 0 0 1rem;
+}
+
+/* ===== Vorrat ===== */
+.vorrat-liste {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.vorrat-zeile {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: baseline;
+    gap: 0.2rem 1rem;
+    border-top: 3px solid var(--tinte);
+    padding: 0.9rem 0 1rem;
+}
+
+.vorrat-liste.ruhig .vorrat-zeile {
+    border-top: 1px solid var(--linie);
+}
+
+.vorrat-name {
+    font-stretch: 75%;
+    font-weight: 800;
+    font-size: 1.5rem;
+    line-height: 1.1;
+    text-decoration: none;
+}
+
+.vorrat-name:hover {
+    color: var(--gruen);
+}
+
+.vorrat-liste.ruhig .vorrat-name {
+    font-size: 1.15rem;
+}
+
+.vorrat-menge {
+    font-weight: 700;
+    font-size: 1.25rem;
+    color: var(--gruen);
+    font-variant-numeric: tabular-nums;
+}
+
+.vorrat-info {
+    grid-column: 1 / -1;
+    color: var(--grau);
+    font-size: 0.9rem;
+}
+
+.menge-bereich {
+    grid-column: 1 / -1;
+    margin-top: 0.4rem;
+}
+
+.menge-form {
+    display: flex;
+    align-items: flex-end;
+    gap: 0.5rem;
+}
+
+.menge-label {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    font-size: 0.85rem;
+    color: var(--grau);
+}
+
+.korrigieren {
+    margin-top: 0.6rem;
+    font-size: 0.9rem;
+    color: var(--grau);
+}
+
+.korrigieren summary {
+    cursor: pointer;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+    min-height: 2.75rem;
+    display: flex;
+    align-items: center;
+}
+
+.korrigieren .menge-form {
+    margin-top: 0.25rem;
+    font-size: 1.0625rem;   /* gleiche Größe wie das Nachfüllen-Formular */
+}
+
+.menge-form input {
+    font: inherit;
+    font-size: 1.0625rem;
+    color: var(--tinte);
+    width: 7.5rem;
+    min-height: 2.75rem;
+    border: 1px solid var(--linie);
+    border-radius: 0.5rem;
+    padding: 0.4rem 0.7rem;
+}
+
+.menge-form .knopf-klein {
+    margin-top: 0;
+    background: var(--weiss);
+    cursor: pointer;
+    font: inherit;
+    font-size: 0.95rem;
+    font-weight: 700;
+    min-height: 2.75rem;
+}

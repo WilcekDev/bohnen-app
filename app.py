@@ -6,7 +6,7 @@ from dotenv import load_dotenv
 from flask import Flask, render_template, abort, request, redirect, url_for, session
 from datei import lade_bohnen, speichere_bohnen
 from helfer import rangliste, bester_schnitt, finde_bohne, bewertung_schnitt
-from formular import bohne_aus_formular, bohne_zu_formular
+from formular import bohne_aus_formular, bohne_zu_formular, bezug_aus_formular, zahl_lesen, KATEGORIEN
 
 load_dotenv(Path(__file__).parent / ".env")
 
@@ -127,9 +127,75 @@ def bohne_bearbeiten(name):
     return render_template("bohne_formular.html", fehler=[], werte=bohne_zu_formular(bohne), bohne=bohne)
 
 
+@app.route("/bezug/neu", methods=["GET", "POST"])
+def bezug_neu():
+    if not eingeloggt():
+        return redirect(url_for("login"))
+    bohnen = lade_bohnen()
+    namen = []
+    for bohne in bohnen:
+        namen.append(bohne["name"])
+    namen = sorted(namen, key=str.lower)
+
+    if request.method == "POST":
+        bohne = finde_bohne(bohnen, request.form.get("bohne", ""))
+        bezug, fehler = bezug_aus_formular(request.form)
+        if bohne is None:
+            fehler.insert(0, "Bohne: Bitte eine Bohne auswählen.")
+        if fehler:
+            return render_template("bezug_formular.html", fehler=fehler, werte=request.form,
+                                   namen=namen, kategorien=KATEGORIEN)
+        bohne["bezuege"].append(bezug)
+        if bohne.get("vorrat_g") is not None:
+            bohne["vorrat_g"] = max(0, bohne["vorrat_g"] - bezug["dosis"])
+        speichere_bohnen(bohnen)
+        return redirect(url_for("bohne_detail", name=bohne["name"]))
+
+    werte = {"bohne": request.args.get("bohne", "")}
+    return render_template("bezug_formular.html", fehler=[], werte=werte,
+                           namen=namen, kategorien=KATEGORIEN)
+
+
 @app.route("/vorrat")
 def vorrat():
-    return "<h1>📦 Mein Vorrat</h1><p>Kommt bald!</p>"
+    im_vorrat = []
+    leer = []
+    unbekannt = []
+    for bohne in sorted(lade_bohnen(), key=lambda b: b["name"].lower()):
+        menge = bohne.get("vorrat_g")
+        eintrag = {"name": bohne["name"], "menge": menge, "bezuege_uebrig": None}
+        if menge is None:
+            unbekannt.append(eintrag)
+        elif menge <= 0:
+            leer.append(eintrag)
+        else:
+            # Wie viele Bezüge reicht das noch? Gerechnet mit der Dosis vom letzten Bezug
+            if bohne["bezuege"] and bohne["bezuege"][-1].get("dosis"):
+                eintrag["bezuege_uebrig"] = int(menge // bohne["bezuege"][-1]["dosis"])
+            im_vorrat.append(eintrag)
+    return render_template("vorrat.html", im_vorrat=im_vorrat, leer=leer, unbekannt=unbekannt)
+
+
+@app.route("/bohne/<name>/vorrat", methods=["POST"])
+def vorrat_setzen(name):
+    if not eingeloggt():
+        return redirect(url_for("login"))
+    bohnen = lade_bohnen()
+    bohne = finde_bohne(bohnen, name)
+    if bohne is None:
+        abort(404)
+    fehler = []
+    menge = zahl_lesen(request.form.get("menge", ""), "Vorrat", 0, 5000, fehler)
+    if not fehler and menge is not None:
+        if request.form.get("aktion") == "dazu":
+            # Nachfüllen: neue Packung zum bisherigen Vorrat dazurechnen
+            bisher = bohne.get("vorrat_g") or 0
+            bohne["vorrat_g"] = bisher + menge
+        else:
+            # Korrigieren: die eingegebene Menge ist der neue Vorrat
+            bohne["vorrat_g"] = menge
+        speichere_bohnen(bohnen)
+    return redirect(url_for("vorrat"))
 
 
 if __name__ == "__main__":

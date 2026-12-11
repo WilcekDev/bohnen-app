@@ -1,4 +1,5 @@
 from helfer import finde_bohne
+from zeit import heute
 
 
 ##### ===== FORMULAR: Eingaben aus dem Web prüfen =====
@@ -112,3 +113,44 @@ def bohne_zu_formular(bohne):
         "rezept_dauer": zahl_als_text(rezept.get("dauer")),
         "rezept_temperatur": rezept.get("temperatur", ""),
     }
+
+
+KATEGORIEN = ["duft", "saeure", "suesse", "koerper", "abgang"]
+
+
+def bezug_aus_formular(formular):
+    fehler = []
+
+    dosis = zahl_lesen(formular.get("dosis", ""), "Dosis", 1, 40, fehler)
+    gewicht = zahl_lesen(formular.get("gewicht", ""), "Gewicht", 1, 150, fehler)
+    if dosis is None and formular.get("dosis", "").strip() == "":
+        fehler.append("Dosis: Bitte eingeben.")
+    if gewicht is None and formular.get("gewicht", "").strip() == "":
+        fehler.append("Gewicht: Bitte eingeben.")
+
+    mahlgrad = zahl_lesen(formular.get("mahlgrad", ""), "Mahlgrad", 0, 200, fehler)
+    dauer = zahl_lesen(formular.get("dauer", ""), "Dauer", 1, 120, fehler)
+
+    # Bewertung: entweder alle 5 Kategorien oder gar keine
+    bewertung = {}
+    for kategorie in KATEGORIEN:
+        wert = zahl_lesen(formular.get(kategorie, ""), kategorie.capitalize(), 1, 10, fehler)
+        if wert is not None:
+            bewertung[kategorie] = wert
+    if bewertung == {}:
+        bewertung = None
+    elif len(bewertung) != len(KATEGORIEN):
+        fehler.append("Bewertung: Bitte alle fünf Kategorien ausfüllen oder alle leer lassen.")
+
+    bezug = {
+        "datum": heute(),
+        "dosis": dosis,
+        "mahlgrad": mahlgrad,
+        "dauer": dauer,
+        "gewicht": gewicht,
+        "temperatur": formular.get("temperatur", "").strip(),
+        "bewertung": bewertung,
+        "geschmack": liste_aus_text(formular.get("geschmack", "")),
+        "notiz": formular.get("notiz", "").strip(),
+    }
+    return bezug, fehler

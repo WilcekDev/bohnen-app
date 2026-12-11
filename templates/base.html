@@ -29,10 +29,10 @@
             <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 20h16M7 16V9M12 16V5M17 16v-4"/></svg>
             Rangliste
         </a>
-        <span class="tab bald">
+        <a class="tab" href="{{ url_for('bezug_neu') }}" {% if request.endpoint == 'bezug_neu' %}aria-current="page"{% endif %}>
             <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg>
             Neuer Bezug
-        </span>
+        </a>
         <a class="tab" href="{{ url_for('vorrat') }}" {% if request.endpoint == 'vorrat' %}aria-current="page"{% endif %}>
             <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 8h12l-1 12H7L6 8z"/><path d="M9 8V5h6v3"/></svg>
             Vorrat

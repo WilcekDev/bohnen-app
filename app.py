@@ -3,10 +3,11 @@ import os
 from pathlib import Path
 
 from dotenv import load_dotenv
-from flask import Flask, render_template, abort, request, redirect, url_for, session
+from flask import Flask, render_template, abort, request, redirect, url_for, session, flash
 from datei import lade_bohnen, speichere_bohnen
 from helfer import rangliste, bester_schnitt, finde_bohne, bewertung_schnitt
-from formular import bohne_aus_formular, bohne_zu_formular, bezug_aus_formular, zahl_lesen, KATEGORIEN
+from formular import (bohne_aus_formular, bohne_zu_formular, bezug_aus_formular,
+                      bezug_zu_formular, zahl_lesen, KATEGORIEN)
 
 load_dotenv(Path(__file__).parent / ".env")
 
@@ -14,6 +15,14 @@ app = Flask(__name__)
 app.secret_key = os.environ.get("SECRET_KEY")
 if not app.secret_key:
     raise RuntimeError("SECRET_KEY fehlt: Bitte eine .env-Datei anlegen (siehe README).")
+
+
+##### ===== HILFE FÜR MELDUNGEN =====
+
+
+def gramm(zahl):
+    # 17.5 → "17,5 g", 18.0 → "18 g" (österreichische Schreibweise mit Komma)
+    return f"{zahl:g}".replace(".", ",") + " g"
 
 
 ##### ===== LOGIN =====
@@ -37,6 +46,7 @@ def login():
         richtig = os.environ.get("BOHNEN_PASSWORT", "")
         if richtig != "" and hmac.compare_digest(eingabe.encode(), richtig.encode()):
             session["eingeloggt"] = True
+            flash("Du bist angemeldet.")
             return redirect(url_for("startseite"))
         fehler = "Das Passwort stimmt nicht."
     return render_template("login.html", fehler=fehler)
@@ -45,6 +55,7 @@ def login():
 @app.route("/logout", methods=["POST"])
 def logout():
     session.clear()
+    flash("Du bist abgemeldet.")
     return redirect(url_for("startseite"))
 
 
@@ -79,6 +90,7 @@ def bohne_neu():
             return render_template("bohne_formular.html", fehler=fehler, werte=request.form, bohne=None)
         bohnen.append(neue_bohne)
         speichere_bohnen(bohnen)
+        flash(f"{neue_bohne['name']} wurde angelegt.")
         return redirect(url_for("bohne_detail", name=neue_bohne["name"]))
     return render_template("bohne_formular.html", fehler=[], werte={}, bohne=None)
 
@@ -104,6 +116,7 @@ def bohne_loeschen(name):
         abort(404)
     bohnen.remove(bohne)
     speichere_bohnen(bohnen)
+    flash(f"{bohne['name']} wurde gelöscht.")
     return redirect(url_for("startseite"))
 
 
@@ -123,6 +136,7 @@ def bohne_bearbeiten(name):
         stelle = bohnen.index(bohne)
         bohnen[stelle] = neue_daten                       # alte Bohne ersetzen
         speichere_bohnen(bohnen)
+        flash(f"{neue_daten['name']} wurde gespeichert.")
         return redirect(url_for("bohne_detail", name=neue_daten["name"]))
     return render_template("bohne_formular.html", fehler=[], werte=bohne_zu_formular(bohne), bohne=bohne)
 
@@ -144,16 +158,77 @@ def bezug_neu():
             fehler.insert(0, "Bohne: Bitte eine Bohne auswählen.")
         if fehler:
             return render_template("bezug_formular.html", fehler=fehler, werte=request.form,
-                                   namen=namen, kategorien=KATEGORIEN)
+                                   namen=namen, kategorien=KATEGORIEN, bearbeiten=None)
         bohne["bezuege"].append(bezug)
+        meldung = "Bezug gespeichert."
         if bohne.get("vorrat_g") is not None:
             bohne["vorrat_g"] = max(0, bohne["vorrat_g"] - bezug["dosis"])
+            if bohne["vorrat_g"] == 0:
+                meldung += f" {gramm(bezug['dosis'])} vom Vorrat abgezogen, der Vorrat ist jetzt leer."
+            else:
+                meldung += f" {gramm(bezug['dosis'])} vom Vorrat abgezogen, noch {gramm(bohne['vorrat_g'])}."
         speichere_bohnen(bohnen)
+        flash(meldung)
         return redirect(url_for("bohne_detail", name=bohne["name"]))
 
     werte = {"bohne": request.args.get("bohne", "")}
     return render_template("bezug_formular.html", fehler=[], werte=werte,
-                           namen=namen, kategorien=KATEGORIEN)
+                           namen=namen, kategorien=KATEGORIEN, bearbeiten=None)
+
+
+@app.route("/bohne/<name>/bezug/<int:nr>/bearbeiten", methods=["GET", "POST"])
+def bezug_bearbeiten(name, nr):
+    if not eingeloggt():
+        return redirect(url_for("login"))
+    bohnen = lade_bohnen()
+    bohne = finde_bohne(bohnen, name)
+    if bohne is None or nr < 0 or nr >= len(bohne["bezuege"]):
+        abort(404)
+    alter_bezug = bohne["bezuege"][nr]
+    bearbeiten = {"bohne": bohne["name"], "nr": nr, "dosis": alter_bezug.get("dosis"),
+                  "vorrat_bekannt": bohne.get("vorrat_g") is not None}
+
+    if request.method == "POST":
+        neuer_bezug, fehler = bezug_aus_formular(request.form)
+        if fehler:
+            return render_template("bezug_formular.html", fehler=fehler, werte=request.form,
+                                   namen=[], kategorien=KATEGORIEN, bearbeiten=bearbeiten)
+        neuer_bezug["datum"] = alter_bezug.get("datum", "")     # Datum vom Original behalten
+        # Vorrat ausgleichen: Tippfehler bei der Dosis war kein echter Verbrauch
+        meldung = "Bezug gespeichert."
+        if bohne.get("vorrat_g") is not None and alter_bezug.get("dosis") is not None:
+            unterschied = alter_bezug["dosis"] - neuer_bezug["dosis"]
+            bohne["vorrat_g"] = max(0, bohne["vorrat_g"] + unterschied)
+            if unterschied > 0:
+                meldung += f" {gramm(unterschied)} zurück in den Vorrat, jetzt {gramm(bohne['vorrat_g'])}."
+            elif unterschied < 0:
+                meldung += f" {gramm(-unterschied)} zusätzlich vom Vorrat abgezogen, noch {gramm(bohne['vorrat_g'])}."
+        bohne["bezuege"][nr] = neuer_bezug
+        speichere_bohnen(bohnen)
+        flash(meldung)
+        return redirect(url_for("bohne_detail", name=bohne["name"]))
+
+    return render_template("bezug_formular.html", fehler=[], werte=bezug_zu_formular(alter_bezug, bohne["name"]),
+                           namen=[], kategorien=KATEGORIEN, bearbeiten=bearbeiten)
+
+
+@app.route("/bohne/<name>/bezug/<int:nr>/loeschen", methods=["POST"])
+def bezug_loeschen(name, nr):
+    if not eingeloggt():
+        return redirect(url_for("login"))
+    bohnen = lade_bohnen()
+    bohne = finde_bohne(bohnen, name)
+    if bohne is None or nr < 0 or nr >= len(bohne["bezuege"]):
+        abort(404)
+    bezug = bohne["bezuege"].pop(nr)
+    # Nur wenn angehakt: Dosis zurück in den Vorrat (Bezug wurde nicht wirklich gemacht)
+    meldung = "Bezug gelöscht."
+    if request.form.get("zurueck") == "ja" and bohne.get("vorrat_g") is not None and bezug.get("dosis"):
+        bohne["vorrat_g"] = bohne["vorrat_g"] + bezug["dosis"]
+        meldung += f" {gramm(bezug['dosis'])} zurück in den Vorrat, jetzt {gramm(bohne['vorrat_g'])}."
+    speichere_bohnen(bohnen)
+    flash(meldung)
+    return redirect(url_for("bohne_detail", name=bohne["name"]))
 
 
 @app.route("/vorrat")
@@ -186,14 +261,20 @@ def vorrat_setzen(name):
         abort(404)
     fehler = []
     menge = zahl_lesen(request.form.get("menge", ""), "Vorrat", 0, 5000, fehler)
-    if not fehler and menge is not None:
+    if fehler:
+        flash(fehler[0], "fehler")
+    elif menge is None:
+        flash("Bitte eine Menge in Gramm eingeben.", "fehler")
+    else:
         if request.form.get("aktion") == "dazu":
             # Nachfüllen: neue Packung zum bisherigen Vorrat dazurechnen
             bisher = bohne.get("vorrat_g") or 0
             bohne["vorrat_g"] = bisher + menge
+            flash(f"{bohne['name']} nachgefüllt: +{gramm(menge)}, jetzt {gramm(bohne['vorrat_g'])}.")
         else:
             # Korrigieren: die eingegebene Menge ist der neue Vorrat
             bohne["vorrat_g"] = menge
+            flash(f"Vorrat von {bohne['name']} auf {gramm(menge)} korrigiert.")
         speichere_bohnen(bohnen)
     return redirect(url_for("vorrat"))
 

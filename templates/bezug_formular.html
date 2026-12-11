@@ -1,10 +1,16 @@
 {% extends "base.html" %}
 
-{% block titel %}Neuer Bezug – Bohnen{% endblock %}
+{% block titel %}{% if bearbeiten %}Bezug bearbeiten{% else %}Neuer Bezug{% endif %} – Bohnen{% endblock %}
 
 {% block inhalt %}
-    <h1 class="seitentitel">Neuer Bezug</h1>
-    <p class="unterzeile">Dosis und Gewicht sind Pflicht, der Rest ist freiwillig.</p>
+    {% if bearbeiten %}
+        <a class="zurueck" href="{{ url_for('bohne_detail', name=bearbeiten.bohne) }}">Zurück zur Bohne</a>
+        <h1 class="seitentitel">Bezug bearbeiten</h1>
+        <p class="unterzeile">{{ bearbeiten.bohne }}. Änderst du die Dosis, wird der Vorrat automatisch ausgeglichen.</p>
+    {% else %}
+        <h1 class="seitentitel">Neuer Bezug</h1>
+        <p class="unterzeile">Dosis und Gewicht sind Pflicht, der Rest ist freiwillig.</p>
+    {% endif %}
 
     {% if fehler %}
         <div class="fehlerbox" role="alert">
@@ -20,14 +26,18 @@
     <form class="formular" method="post">
         <fieldset>
             <legend>Bohne und Rezept</legend>
-            <label>Bohne
-                <select name="bohne" required>
-                    <option value="" {% if not werte.get('bohne') %}selected{% endif %}>Bitte wählen</option>
-                    {% for name in namen %}
-                        <option value="{{ name }}" {% if werte.get('bohne', '')|lower == name|lower %}selected{% endif %}>{{ name }}</option>
-                    {% endfor %}
-                </select>
-            </label>
+            {% if bearbeiten %}
+                <input type="hidden" name="bohne" value="{{ bearbeiten.bohne }}">
+            {% else %}
+                <label>Bohne
+                    <select name="bohne" required>
+                        <option value="" {% if not werte.get('bohne') %}selected{% endif %}>Bitte wählen</option>
+                        {% for name in namen %}
+                            <option value="{{ name }}" {% if werte.get('bohne', '')|lower == name|lower %}selected{% endif %}>{{ name }}</option>
+                        {% endfor %}
+                    </select>
+                </label>
+            {% endif %}
             <div class="zweispaltig">
                 <label>Dosis in g
                     <input name="dosis" inputmode="decimal" value="{{ werte.get('dosis', '') }}" required>
@@ -76,8 +86,22 @@
             </label>
         </fieldset>
 
-        <button class="knopf" type="submit">Bezug speichern</button>
+        <button class="knopf" type="submit">{% if bearbeiten %}Änderungen speichern{% else %}Bezug speichern{% endif %}</button>
     </form>
+
+    {% if bearbeiten %}
+        <form class="loeschen" method="post"
+              action="{{ url_for('bezug_loeschen', name=bearbeiten.bohne, nr=bearbeiten.nr) }}"
+              onsubmit="return confirm('Diesen Bezug wirklich löschen?');">
+            {% if bearbeiten.vorrat_bekannt and bearbeiten.dosis %}
+                <label class="haekchen">
+                    <input type="checkbox" name="zurueck" value="ja">
+                    Die gespeicherten {{ "%g"|format(bearbeiten.dosis) }} g zurück in den Vorrat (Bezug wurde nicht wirklich gemacht)
+                </label>
+            {% endif %}
+            <button class="knopf-gefahr" type="submit">Bezug löschen</button>
+        </form>
+    {% endif %}
 
     <script>
         // Stoppuhr: läuft im Browser, zählt live hoch und trägt am Ende die Zeit ins Feld "Dauer" ein

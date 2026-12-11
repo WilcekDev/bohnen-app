@@ -154,3 +154,21 @@ def bezug_aus_formular(formular):
         "notiz": formular.get("notiz", "").strip(),
     }
     return bezug, fehler
+
+
+def bezug_zu_formular(bezug, bohnenname):
+    # Umgekehrte Richtung: Bezug → Texte fürs vorausgefüllte Formular
+    werte = {
+        "bohne": bohnenname,
+        "dosis": zahl_als_text(bezug.get("dosis")),
+        "mahlgrad": zahl_als_text(bezug.get("mahlgrad")),
+        "dauer": zahl_als_text(bezug.get("dauer")),
+        "gewicht": zahl_als_text(bezug.get("gewicht")),
+        "temperatur": bezug.get("temperatur", ""),
+        "geschmack": ", ".join(bezug.get("geschmack", [])),
+        "notiz": bezug.get("notiz", ""),
+    }
+    bewertung = bezug.get("bewertung") or {}
+    for kategorie in KATEGORIEN:
+        werte[kategorie] = zahl_als_text(bewertung.get(kategorie))
+    return werte

@@ -11,6 +11,12 @@
 </head>
 <body>
     <main class="inhalt">
+        {% with meldungen = get_flashed_messages(with_categories=true) %}
+            {% for art, text in meldungen %}
+                <p class="meldung {% if art == 'fehler' %}meldung-fehler{% endif %}" role="status">{{ text }}</p>
+            {% endfor %}
+        {% endwith %}
+
         {% block inhalt %}{% endblock %}
 
         <footer class="fusszeile">

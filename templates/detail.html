@@ -52,6 +52,9 @@
                             <span class="bezug-notiz">{{ eintrag.bezug.notiz }}</span>
                         {% endif %}
                     </span>
+                    {% if eingeloggt %}
+                        <a class="bezug-bearbeiten" href="{{ url_for('bezug_bearbeiten', name=bohne.name, nr=loop.index0) }}">Bearbeiten</a>
+                    {% endif %}
                     {% if eintrag.schnitt is none %}
                         <span class="ohne-wertung">nicht bewertet</span>
                     {% else %}

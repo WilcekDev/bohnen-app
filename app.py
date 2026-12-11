@@ -1,9 +1,11 @@
 import hmac
+import json
 import os
 from pathlib import Path
 
 from dotenv import load_dotenv
-from flask import Flask, render_template, abort, request, redirect, url_for, session, flash
+from flask import (Flask, render_template, abort, request, redirect, url_for, session, flash,
+                   Response)
 from datei import lade_bohnen, speichere_bohnen
 from vergleich import vergleich, rezept_text
 from helfer import rangliste, bester_schnitt, finde_bohne, bewertung_schnitt
@@ -283,6 +285,22 @@ def vorrat_setzen(name):
             flash(f"Vorrat von {bohne['name']} auf {gramm(menge)} korrigiert.")
         speichere_bohnen(bohnen)
     return redirect(url_for("vorrat"))
+
+
+##### ===== BACKUP =====
+
+
+@app.route("/backup")
+def backup():
+    # Nur wer den richtigen Token im Header mitschickt, bekommt die Daten.
+    erwartet = os.environ.get("BACKUP_TOKEN", "")
+    geschickt = request.headers.get("X-Backup-Token", "")
+    if not erwartet or not hmac.compare_digest(geschickt, erwartet):
+        abort(403)
+
+    bohnen = lade_bohnen()
+    text = json.dumps(bohnen, ensure_ascii=False, indent=4)
+    return Response(text, mimetype="application/json")
 
 
 if __name__ == "__main__":

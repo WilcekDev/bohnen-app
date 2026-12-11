@@ -5,9 +5,11 @@
 {% block inhalt %}
     <a class="zurueck" href="{{ url_for('startseite') }}">Zurück zur Rangliste</a>
 
-        <div class="kopfzeile">
+    <div class="kopfzeile">
         <h1 class="seitentitel">{{ bohne.name }}</h1>
-        <a class="knopf-klein" href="{{ url_for('bohne_bearbeiten', name=bohne.name) }}">Bearbeiten</a>
+        {% if eingeloggt %}
+            <a class="knopf-klein" href="{{ url_for('bohne_bearbeiten', name=bohne.name) }}">Bearbeiten</a>
+        {% endif %}
     </div>
     <p class="unterzeile">
         {% if bohne.roester or bohne.herkunft %}
@@ -54,8 +56,10 @@
     {% else %}
         <p class="leer">Noch keine Bezüge für diese Bohne.</p>
     {% endif %}
+    {% if eingeloggt %}
         <form class="loeschen" method="post" action="{{ url_for('bohne_loeschen', name=bohne.name) }}"
-          onsubmit="return confirm('Diese Bohne wirklich löschen?');">
-        <button class="knopf-gefahr" type="submit">Bohne löschen</button>
-    </form>
+              onsubmit="return confirm('Diese Bohne wirklich löschen?');">
+            <button class="knopf-gefahr" type="submit">Bohne löschen</button>
+        </form>
+    {% endif %}
 {% endblock %}

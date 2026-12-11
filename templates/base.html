@@ -12,6 +12,16 @@
 <body>
     <main class="inhalt">
         {% block inhalt %}{% endblock %}
+
+        <footer class="fusszeile">
+            {% if eingeloggt %}
+                <form method="post" action="{{ url_for('logout') }}">
+                    <button class="link-knopf" type="submit">Abmelden</button>
+                </form>
+            {% else %}
+                <a href="{{ url_for('login') }}">Anmelden</a>
+            {% endif %}
+        </footer>
     </main>
 
     <nav class="tabs">

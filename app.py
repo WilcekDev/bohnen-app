@@ -1,9 +1,54 @@
-from flask import Flask, render_template, abort, request, redirect, url_for
+import hmac
+import os
+from pathlib import Path
+
+from dotenv import load_dotenv
+from flask import Flask, render_template, abort, request, redirect, url_for, session
 from datei import lade_bohnen, speichere_bohnen
 from helfer import rangliste, bester_schnitt, finde_bohne, bewertung_schnitt
 from formular import bohne_aus_formular, bohne_zu_formular
 
+load_dotenv(Path(__file__).parent / ".env")
+
 app = Flask(__name__)
+app.secret_key = os.environ.get("SECRET_KEY")
+if not app.secret_key:
+    raise RuntimeError("SECRET_KEY fehlt: Bitte eine .env-Datei anlegen (siehe README).")
+
+
+##### ===== LOGIN =====
+
+
+def eingeloggt():
+    return session.get("eingeloggt") is True
+
+
+@app.context_processor
+def login_status_fuer_vorlagen():
+    # Damit jede Vorlage {{ eingeloggt }} kennt
+    return {"eingeloggt": eingeloggt()}
+
+
+@app.route("/login", methods=["GET", "POST"])
+def login():
+    fehler = ""
+    if request.method == "POST":
+        eingabe = request.form.get("passwort", "")
+        richtig = os.environ.get("BOHNEN_PASSWORT", "")
+        if richtig != "" and hmac.compare_digest(eingabe.encode(), richtig.encode()):
+            session["eingeloggt"] = True
+            return redirect(url_for("startseite"))
+        fehler = "Das Passwort stimmt nicht."
+    return render_template("login.html", fehler=fehler)
+
+
+@app.route("/logout", methods=["POST"])
+def logout():
+    session.clear()
+    return redirect(url_for("startseite"))
+
+
+##### ===== SEITEN =====
 
 
 @app.route("/")
@@ -25,6 +70,8 @@ def startseite():
 
 @app.route("/bohne/neu", methods=["GET", "POST"])
 def bohne_neu():
+    if not eingeloggt():
+        return redirect(url_for("login"))
     if request.method == "POST":
         bohnen = lade_bohnen()
         neue_bohne, fehler = bohne_aus_formular(request.form, bohnen)
@@ -49,6 +96,8 @@ def bohne_detail(name):
 
 @app.route("/bohne/<name>/loeschen", methods=["POST"])
 def bohne_loeschen(name):
+    if not eingeloggt():
+        return redirect(url_for("login"))
     bohnen = lade_bohnen()
     bohne = finde_bohne(bohnen, name)
     if bohne is None:
@@ -60,6 +109,8 @@ def bohne_loeschen(name):
 
 @app.route("/bohne/<name>/bearbeiten", methods=["GET", "POST"])
 def bohne_bearbeiten(name):
+    if not eingeloggt():
+        return redirect(url_for("login"))
     bohnen = lade_bohnen()
     bohne = finde_bohne(bohnen, name)
     if bohne is None:

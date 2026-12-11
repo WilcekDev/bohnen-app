@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+
+{% block titel %}Anmelden – Bohnen{% endblock %}
+
+{% block inhalt %}
+    <a class="zurueck" href="{{ url_for('startseite') }}">Zurück zur Rangliste</a>
+    <h1 class="seitentitel">Anmelden</h1>
+    <p class="unterzeile">Zum Hinzufügen, Bearbeiten und Löschen von Bohnen.</p>
+
+    {% if fehler %}
+        <div class="fehlerbox" role="alert">
+            <p>{{ fehler }}</p>
+        </div>
+    {% endif %}
+
+    <form class="formular" method="post">
+        <label>Passwort
+            <input type="password" name="passwort" autocomplete="current-password" required autofocus>
+        </label>
+        <button class="knopf" type="submit">Anmelden</button>
+    </form>
+{% endblock %}

@@ -385,6 +385,7 @@ a:focus-visible {
     background: var(--gruen);
     color: var(--weiss);
 }
+
 /* ===== Löschen ===== */
 .loeschen {
     margin-top: 3rem;
@@ -405,4 +406,32 @@ a:focus-visible {
 .knopf-gefahr:hover {
     background: #A3243B;
     color: #FFFFFF;
+}
+
+/* ===== Anmelden / Abmelden ===== */
+.fusszeile {
+    margin-top: 3rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--linie);
+    font-size: 0.9rem;
+    color: var(--grau);
+}
+
+.fusszeile a,
+.link-knopf {
+    color: var(--grau);
+    text-underline-offset: 4px;
+}
+
+.link-knopf {
+    font: inherit;
+    background: none;
+    border: 0;
+    padding: 0;
+    text-decoration: underline;
+    cursor: pointer;
+}
+
+.formular > label + .knopf {
+    margin-top: 1.5rem;
 }

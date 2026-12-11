@@ -38,6 +38,10 @@
                     </select>
                 </label>
             {% endif %}
+            <p class="ziel" id="ziel" {% if not ziele.get(werte.get('bohne', '')) %}hidden{% endif %}>
+                <span class="ziel-label">Ziel laut Röster</span>
+                <span id="ziel-text">{{ ziele.get(werte.get('bohne', ''), '') }}</span>
+            </p>
             <div class="zweispaltig">
                 <label>Dosis in g
                     <input name="dosis" inputmode="decimal" value="{{ werte.get('dosis', '') }}" required>
@@ -104,6 +108,17 @@
     {% endif %}
 
     <script>
+        // Ziel laut Röster: wechselt mit, wenn eine andere Bohne gewählt wird
+        const ziele = {{ ziele|tojson }};
+        const auswahl = document.querySelector('select[name="bohne"]');
+        if (auswahl) {
+            auswahl.addEventListener("change", function () {
+                const text = ziele[auswahl.value] || "";
+                document.getElementById("ziel-text").textContent = text;
+                document.getElementById("ziel").hidden = (text === "");
+            });
+        }
+
         // Stoppuhr: läuft im Browser, zählt live hoch und trägt am Ende die Zeit ins Feld "Dauer" ein
         const anzeige = document.getElementById("anzeige");
         const knopf = document.getElementById("stoppuhr-knopf");

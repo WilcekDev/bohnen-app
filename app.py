@@ -5,6 +5,7 @@ from pathlib import Path
 from dotenv import load_dotenv
 from flask import Flask, render_template, abort, request, redirect, url_for, session, flash
 from datei import lade_bohnen, speichere_bohnen
+from vergleich import vergleich, rezept_text
 from helfer import rangliste, bester_schnitt, finde_bohne, bewertung_schnitt
 from formular import (bohne_aus_formular, bohne_zu_formular, bezug_aus_formular,
                       bezug_zu_formular, zahl_lesen, KATEGORIEN)
@@ -102,7 +103,8 @@ def bohne_detail(name):
         abort(404)
     bezuege = []
     for bezug in bohne["bezuege"]:
-        bezuege.append({"bezug": bezug, "schnitt": bewertung_schnitt(bezug)})
+        bezuege.append({"bezug": bezug, "schnitt": bewertung_schnitt(bezug),
+                        "vergleich": vergleich(bohne, bezug)})
     return render_template("detail.html", bohne=bohne, bezuege=bezuege)
 
 
@@ -147,8 +149,10 @@ def bezug_neu():
         return redirect(url_for("login"))
     bohnen = lade_bohnen()
     namen = []
+    ziele = {}      # Röster-Rezept als Kurztext pro Bohne, fürs "Ziel" im Formular
     for bohne in bohnen:
         namen.append(bohne["name"])
+        ziele[bohne["name"]] = rezept_text(bohne.get("roester_rezept"))
     namen = sorted(namen, key=str.lower)
 
     if request.method == "POST":
@@ -158,7 +162,7 @@ def bezug_neu():
             fehler.insert(0, "Bohne: Bitte eine Bohne auswählen.")
         if fehler:
             return render_template("bezug_formular.html", fehler=fehler, werte=request.form,
-                                   namen=namen, kategorien=KATEGORIEN, bearbeiten=None)
+                                   namen=namen, kategorien=KATEGORIEN, bearbeiten=None, ziele=ziele)
         bohne["bezuege"].append(bezug)
         meldung = "Bezug gespeichert."
         if bohne.get("vorrat_g") is not None:
@@ -173,7 +177,7 @@ def bezug_neu():
 
     werte = {"bohne": request.args.get("bohne", "")}
     return render_template("bezug_formular.html", fehler=[], werte=werte,
-                           namen=namen, kategorien=KATEGORIEN, bearbeiten=None)
+                           namen=namen, kategorien=KATEGORIEN, bearbeiten=None, ziele=ziele)
 
 
 @app.route("/bohne/<name>/bezug/<int:nr>/bearbeiten", methods=["GET", "POST"])
@@ -192,7 +196,8 @@ def bezug_bearbeiten(name, nr):
         neuer_bezug, fehler = bezug_aus_formular(request.form)
         if fehler:
             return render_template("bezug_formular.html", fehler=fehler, werte=request.form,
-                                   namen=[], kategorien=KATEGORIEN, bearbeiten=bearbeiten)
+                                   namen=[], kategorien=KATEGORIEN, bearbeiten=bearbeiten,
+                                   ziele={bohne["name"]: rezept_text(bohne.get("roester_rezept"))})
         neuer_bezug["datum"] = alter_bezug.get("datum", "")     # Datum vom Original behalten
         # Vorrat ausgleichen: Tippfehler bei der Dosis war kein echter Verbrauch
         meldung = "Bezug gespeichert."
@@ -209,7 +214,8 @@ def bezug_bearbeiten(name, nr):
         return redirect(url_for("bohne_detail", name=bohne["name"]))
 
     return render_template("bezug_formular.html", fehler=[], werte=bezug_zu_formular(alter_bezug, bohne["name"]),
-                           namen=[], kategorien=KATEGORIEN, bearbeiten=bearbeiten)
+                           namen=[], kategorien=KATEGORIEN, bearbeiten=bearbeiten,
+                                   ziele={bohne["name"]: rezept_text(bohne.get("roester_rezept"))})
 
 
 @app.route("/bohne/<name>/bezug/<int:nr>/loeschen", methods=["POST"])

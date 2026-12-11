@@ -52,6 +52,33 @@
                             <span class="bezug-notiz">{{ eintrag.bezug.notiz }}</span>
                         {% endif %}
                     </span>
+                    {% if eintrag.vergleich %}
+                        <details class="vergleich">
+                            <summary>Vergleich mit Röster</summary>
+                            <table>
+                                <thead>
+                                    <tr><th scope="col"></th><th scope="col">Röster</th><th scope="col">Du</th></tr>
+                                </thead>
+                                <tbody>
+                                    {% for zeile in eintrag.vergleich.zeilen %}
+                                        <tr>
+                                            <th scope="row">{{ zeile.name }}</th>
+                                            <td>{{ zeile.soll }}</td>
+                                            <td>{{ zeile.ist }}</td>
+                                        </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                            {% set noten = eintrag.vergleich.noten %}
+                            {% if noten.getroffen or noten.verpasst or noten.zusaetzlich %}
+                                <dl class="noten">
+                                    {% if noten.getroffen %}<div><dt>Getroffen</dt><dd>{{ noten.getroffen|join(", ") }}</dd></div>{% endif %}
+                                    {% if noten.verpasst %}<div><dt>Noch nicht geschmeckt</dt><dd>{{ noten.verpasst|join(", ") }}</dd></div>{% endif %}
+                                    {% if noten.zusaetzlich %}<div><dt>Zusätzlich geschmeckt</dt><dd>{{ noten.zusaetzlich|join(", ") }}</dd></div>{% endif %}
+                                </dl>
+                            {% endif %}
+                        </details>
+                    {% endif %}
                     {% if eingeloggt %}
                         <a class="bezug-bearbeiten" href="{{ url_for('bezug_bearbeiten', name=bohne.name, nr=loop.index0) }}">Bearbeiten</a>
                     {% endif %}

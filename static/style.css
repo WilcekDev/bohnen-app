@@ -723,3 +723,135 @@ a:focus-visible {
     margin: 0;
     font-weight: 500;
 }
+
+
+/* ===== Packungsfoto (KI) ===== */
+.foto {
+    margin-bottom: 1.25rem;
+}
+
+.foto-kachel,
+.foto-warten {
+    display: flex;
+    align-items: center;
+    gap: 0.9rem;
+    border: 2px solid var(--gruen);
+    border-radius: 0.75rem;
+    padding: 0.85rem 1rem;
+}
+
+.foto-kachel {
+    cursor: pointer;
+}
+
+.foto-kachel:hover {
+    background: #F1F5F2;
+}
+
+.foto-kachel:focus-within {
+    outline: 2px solid var(--tinte);
+    outline-offset: 3px;
+}
+
+.foto-kachel[hidden],
+.foto-warten[hidden] {
+    display: none;
+}
+
+.foto-icon {
+    flex-shrink: 0;
+    display: grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    border-radius: 50%;
+    background: var(--gruen);
+    color: var(--weiss);
+}
+
+.foto-texte {
+    display: flex;
+    flex-direction: column;
+}
+
+.foto-titel {
+    font-weight: 700;
+    color: var(--tinte);
+}
+
+.foto-unter {
+    color: var(--grau);
+    font-size: 0.9rem;
+    line-height: 1.35;
+}
+
+/* Lade-Anzeige: der Wertungs-Ring aus dem Logo dreht sich */
+.lade-ring {
+    flex-shrink: 0;
+    width: 2.75rem;
+    height: 2.75rem;
+    border-radius: 50%;
+    border: 4px solid var(--ring-leer);
+    border-top-color: var(--gruen);
+    animation: drehen 0.9s linear infinite;
+}
+
+@keyframes drehen {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .lade-ring {
+        animation-duration: 3s;
+    }
+}
+
+.unsichtbar {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+}
+
+/* Trennlinie "oder selbst ausfüllen" */
+.oder {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    color: var(--grau);
+    font-size: 0.9rem;
+    margin: 0 0 1.5rem;
+}
+
+.oder::before,
+.oder::after {
+    content: "";
+    flex: 1;
+    height: 1px;
+    background: var(--linie);
+}
+
+.ki-hinweis {
+    border: 2px solid var(--gruen);
+    border-radius: 0.75rem;
+    padding: 0.75rem 1rem;
+    margin-bottom: 1.5rem;
+}
+
+.ki-hinweis p {
+    margin: 0 0 0.35rem;
+}
+
+.ki-hinweis .ki-titel {
+    font-weight: 700;
+    color: var(--gruen);
+}
+
+.ki-hinweis ul {
+    margin: 0 0 0.35rem;
+    padding-left: 1.2rem;
+}

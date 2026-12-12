@@ -1,6 +1,21 @@
 {% extends "base.html" %}
 
-{% block titel %}{% if bohne %}{{ bohne.name }} bearbeiten{% else %}Neue Bohne{% endif %} – Bohnen{% endblock %}
+{% block titel %}{% if bohne %}{{ bohne.name }} bearbeiten{% else %}Neue Bohne{% endif %} – Bohnen
+    {% if not bohne %}
+        <script>
+            // Sobald ein Foto gewählt ist: Warte-Text zeigen und sofort abschicken
+            const auswahl = document.getElementById("foto-auswahl");
+            auswahl.addEventListener("change", function () {
+                if (auswahl.files.length === 0) {
+                    return;
+                }
+                document.getElementById("foto-knopf").hidden = true;
+                document.getElementById("foto-warten").hidden = false;
+                auswahl.form.submit();
+            });
+        </script>
+    {% endif %}
+{% endblock %}
 
 {% block inhalt %}
     {% if bohne %}
@@ -11,6 +26,47 @@
         <a class="zurueck" href="{{ url_for('startseite') }}">Zurück zur Rangliste</a>
         <h1 class="seitentitel">Neue Bohne</h1>
         <p class="unterzeile">Nur der Name ist Pflicht. Alles andere kannst du später ergänzen.</p>
+
+        <form class="foto" method="post" action="{{ url_for('bohne_foto') }}" enctype="multipart/form-data">
+            <label class="foto-kachel" id="foto-knopf">
+                <span class="foto-icon">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h4l2-3h6l2 3h4v11H3z"/><circle cx="12" cy="13" r="3.5"/></svg>
+                </span>
+                <span class="foto-texte">
+                    <span class="foto-titel">Packung fotografieren</span>
+                    <span class="foto-unter">Claude füllt alles für dich aus</span>
+                </span>
+                <input class="unsichtbar" type="file" name="foto" accept="image/*" id="foto-auswahl">
+            </label>
+            <div class="foto-warten" id="foto-warten" role="status" hidden>
+                <span class="lade-ring" aria-hidden="true"></span>
+                <span class="foto-texte">
+                    <span class="foto-titel">Claude liest die Packung …</span>
+                    <span class="foto-unter">und sucht fehlende Infos im Web. Das dauert bis zu einer Minute.</span>
+                </span>
+            </div>
+        </form>
+        <p class="oder"><span>oder selbst ausfüllen</span></p>
+    {% endif %}
+
+    {% if hinweis %}
+        <div class="ki-hinweis" role="status">
+            <p class="ki-titel">Von Claude ausgefüllt – bitte prüfen</p>
+            {% if hinweis.felder %}
+                <p>Recherchiert, nicht von der Packung: {{ hinweis.felder|join(", ") }}</p>
+            {% else %}
+                <p>Alles stammt von der Packung.</p>
+            {% endif %}
+            {% if hinweis.quellen %}
+                <p>Quellen:</p>
+                <ul>
+                    {% for quelle in hinweis.quellen %}
+                        <li><a href="{{ quelle.url }}" target="_blank" rel="noopener">{{ quelle.seite }}</a></li>
+                    {% endfor %}
+                </ul>
+            {% endif %}
+            <p>Mühle und Vorrat trägst du selbst ein.</p>
+        </div>
     {% endif %}
 
     {% if fehler %}
@@ -96,4 +152,19 @@
 
         <button class="knopf" type="submit">{% if bohne %}Änderungen speichern{% else %}Bohne speichern{% endif %}</button>
     </form>
+
+    {% if not bohne %}
+        <script>
+            // Sobald ein Foto gewählt ist: Warte-Text zeigen und sofort abschicken
+            const auswahl = document.getElementById("foto-auswahl");
+            auswahl.addEventListener("change", function () {
+                if (auswahl.files.length === 0) {
+                    return;
+                }
+                document.getElementById("foto-knopf").hidden = true;
+                document.getElementById("foto-warten").hidden = false;
+                auswahl.form.submit();
+            });
+        </script>
+    {% endif %}
 {% endblock %}

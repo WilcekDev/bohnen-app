@@ -4,17 +4,20 @@ import os
 from pathlib import Path
 
 from dotenv import load_dotenv
+from PIL import UnidentifiedImageError
 from flask import (Flask, render_template, abort, request, redirect, url_for, session, flash,
                    Response)
 from datei import lade_bohnen, speichere_bohnen
 from vergleich import vergleich, rezept_text
 from helfer import rangliste, bester_schnitt, finde_bohne, bewertung_schnitt
+from packung import bild_vorbereiten, packung_lesen, ki_zu_bohne, ki_hinweis
 from formular import (bohne_aus_formular, bohne_zu_formular, bezug_aus_formular,
                       bezug_zu_formular, zahl_lesen, KATEGORIEN)
 
 load_dotenv(Path(__file__).parent / ".env")
 
 app = Flask(__name__)
+app.config["MAX_CONTENT_LENGTH"] = 20 * 1024 * 1024   # Uploads höchstens 20 MB
 app.secret_key = os.environ.get("SECRET_KEY")
 if not app.secret_key:
     raise RuntimeError("SECRET_KEY fehlt: Bitte eine .env-Datei anlegen (siehe README).")
@@ -96,6 +99,38 @@ def bohne_neu():
         flash(f"{neue_bohne['name']} wurde angelegt.")
         return redirect(url_for("bohne_detail", name=neue_bohne["name"]))
     return render_template("bohne_formular.html", fehler=[], werte={}, bohne=None)
+
+
+@app.route("/bohne/foto", methods=["POST"])
+def bohne_foto():
+    # Packungsfoto → Claude liest + recherchiert → vorausgefülltes Formular.
+    # Gespeichert wird hier NICHTS: Das macht erst "Bohne speichern" (Human in the Loop).
+    if not eingeloggt():
+        return redirect(url_for("login"))
+
+    foto = request.files.get("foto")
+    if foto is None or foto.filename == "":
+        flash("Bitte zuerst ein Foto auswählen.", "fehler")
+        return redirect(url_for("bohne_neu"))
+
+    try:
+        bild, typ = bild_vorbereiten(foto.read())
+    except UnidentifiedImageError:
+        flash("Dieses Bildformat kenne ich nicht. Bitte ein JPG oder PNG verwenden.", "fehler")
+        return redirect(url_for("bohne_neu"))
+
+    try:
+        daten = packung_lesen(bild, typ)
+    except Exception:
+        # Genaue Fehlermeldung ins Error-Log (für dich), freundliche Meldung für den Nutzer
+        app.logger.exception("Packung lesen fehlgeschlagen")
+        flash("Claude konnte die Packung gerade nicht lesen. Versuch es nochmal "
+              "oder füll das Formular selbst aus.", "fehler")
+        return redirect(url_for("bohne_neu"))
+
+    bohne = ki_zu_bohne(daten)
+    return render_template("bohne_formular.html", fehler=[], werte=bohne_zu_formular(bohne),
+                           bohne=None, hinweis=ki_hinweis(daten))
 
 
 @app.route("/bohne/<name>")

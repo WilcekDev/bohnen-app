@@ -289,18 +289,18 @@ if __name__ == "__main__":
         print('So benutzen: python berater.py "Name der Bohne" [--frage]')
         sys.exit()
 
-    bohnen = lade_bohnen()
+    bohnen = lade_bohnen(1)   # Test: Nutzer 1
     bohne = finde_bohne(bohnen, sys.argv[1])
     if bohne is None:
         print(f"Keine Bohne namens „{sys.argv[1]}“ gefunden.")
         sys.exit()
 
-    kontext = kontext_bauen(bohne, bohnen, lade_setup())
+    kontext = kontext_bauen(bohne, bohnen, lade_setup(1))
     print(kontext)
     print(f"\n({len(kontext)} Zeichen, grob {len(kontext) // 4} Tokens)")
 
     if len(sys.argv) == 3 and sys.argv[2] == "--frage":
         print("\n◎ Claude denkt nach …")
-        vorschlag = vorschlag_holen(bohne, bohnen, lade_setup())
+        vorschlag = vorschlag_holen(bohne, bohnen, lade_setup(1))
         for schluessel, wert in vorschlag.items():
             print(f"{schluessel}: {wert}")

@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+
+{% block titel %}Datenschutz – Bohnen{% endblock %}
+
+{% block inhalt %}
+    <a class="zurueck" href="{{ url_for('startseite') }}">Zurück zur Rangliste</a>
+    <h1 class="seitentitel">Datenschutz</h1>
+    <p class="unterzeile">Kurz und ehrlich: was diese App speichert und wohin Daten gehen.</p>
+
+    <div class="text-seite">
+        <h2>Wer steckt dahinter?</h2>
+        <p>Die Bohnen-App ist ein privates, nicht-kommerzielles Lernprojekt von Johannes Wilcek.
+           Kontakt: über GitHub, <a href="https://github.com/WilcekDev">github.com/WilcekDev</a>.</p>
+
+        <h2>Wer ein Konto hat</h2>
+        <p>Konten gibt es nur auf persönliche Einladung. Gespeichert werden:</p>
+        <ul>
+            <li>dein Anmeldename und dein Passwort, aber nur als Hash (ein Fingerabdruck, aus dem sich das Passwort nicht zurückrechnen lässt)</li>
+            <li>deine Bohnen, Bezüge und Bewertungen, dein Setup und deine Erkenntnisse</li>
+        </ul>
+        <p>Deine Daten sieht niemand außer dir. Besucher ohne Konto sehen nur die Bohnen des Betreibers.</p>
+
+        <h2>Wo die Daten liegen</h2>
+        <ul>
+            <li><strong>Server:</strong> PythonAnywhere, Rechenzentrum in der EU.</li>
+            <li><strong>Backup:</strong> jede Nacht eine Kopie (ohne Passwort-Hashes) in einem privaten GitHub-Repository. GitHub ist ein US-Unternehmen.</li>
+        </ul>
+
+        <h2>KI-Funktionen</h2>
+        <p>Nutzt du „Packung fotografieren“ oder den Dial-in-Berater, werden das Foto bzw. deine Bohnen- und Bezugsdaten
+           zur Auswertung an Anthropic (USA) geschickt, den Anbieter von Claude. Das Foto selbst speichert die App nicht.
+           Ohne diese Knöpfe werden keine Daten an Anthropic übermittelt.</p>
+
+        <h2>Cookies und Tracking</h2>
+        <p>Es gibt genau ein Cookie: Es merkt sich, dass du angemeldet bist, und ist dafür technisch nötig.
+           Keine Werbung, keine Analyse-Tools, kein Tracking. Auch die Schrift wird vom eigenen Server geladen.</p>
+
+        <h2>Deine Rechte</h2>
+        <p>Du kannst jederzeit Auskunft verlangen, deine Daten korrigieren lassen oder dein Konto samt allen Daten löschen lassen.
+           Eine kurze Nachricht an den Betreiber reicht. Beim Löschen werden alle deine Bohnen, Bezüge und dein Setup mitgelöscht.</p>
+    </div>
+{% endblock %}

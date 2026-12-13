@@ -3,3 +3,4 @@ __pycache__/
 bohnen.json
 .env
 setup.json
+bohnen.db

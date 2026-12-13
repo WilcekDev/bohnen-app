@@ -8,7 +8,9 @@ from PIL import UnidentifiedImageError
 from flask import (Flask, render_template, abort, request, redirect, url_for, session, flash,
                    Response)
 from datei import lade_bohnen, speichere_bohnen
+from datenbank import tabellen_anlegen, verbinden
 from berater import vorschlag_holen, vorschlag_fuer_anzeige
+from nutzer import anmeldung_pruefen, nutzer_name, nutzer_per_name
 from einstellungen import lade_setup, speichere_setup, MAX_ERKENNTNISSE
 from vergleich import vergleich, rezept_text
 from helfer import rangliste, bester_schnitt, finde_bohne, bewertung_schnitt
@@ -17,6 +19,8 @@ from formular import (bohne_aus_formular, bohne_zu_formular, bezug_aus_formular,
                       bezug_zu_formular, zahl_lesen, KATEGORIEN, ROESTGRADE)
 
 load_dotenv(Path(__file__).parent / ".env")
+
+tabellen_anlegen()   # legt fehlende Tabellen an, vorhandene bleiben unberührt
 
 app = Flask(__name__)
 app.config["MAX_CONTENT_LENGTH"] = 20 * 1024 * 1024   # Uploads höchstens 20 MB
@@ -43,27 +47,54 @@ def gramm(zahl):
 
 
 def eingeloggt():
-    return session.get("eingeloggt") is True
+    return session.get("nutzer_id") is not None
+
+
+def oeffentliche_nutzer_id():
+    # Wessen Bohnen Besucher ohne Login sehen (Name in der .env, z. B. OEFFENTLICHER_NUTZER=johannes)
+    name = os.environ.get("OEFFENTLICHER_NUTZER", "")
+    if not name:
+        return None
+    nutzer = nutzer_per_name(name)
+    return nutzer["id"] if nutzer else None
+
+
+def nutzer_id():
+    # Wessen Daten angezeigt und geändert werden:
+    # eingeloggt → die eigenen, sonst die des öffentlichen Nutzers (nur ansehen).
+    if eingeloggt():
+        return session["nutzer_id"]
+    return oeffentliche_nutzer_id()
+
+
+@app.before_request
+def sitzung_pruefen():
+    # Gibt es den Nutzer aus der Sitzung nicht mehr (z. B. gelöscht)? Dann abmelden.
+    if eingeloggt() and nutzer_name(session["nutzer_id"]) is None:
+        session.clear()
 
 
 @app.context_processor
 def login_status_fuer_vorlagen():
-    # Damit jede Vorlage {{ eingeloggt }} kennt
-    return {"eingeloggt": eingeloggt()}
+    # Damit jede Vorlage weiß, ob jemand angemeldet ist und wessen Bohnen sie zeigt
+    return {"eingeloggt": eingeloggt(), "anzeige_name": nutzer_name(nutzer_id())}
 
 
 @app.route("/login", methods=["GET", "POST"])
 def login():
     fehler = ""
+    name = ""
     if request.method == "POST":
-        eingabe = request.form.get("passwort", "")
-        richtig = os.environ.get("BOHNEN_PASSWORT", "")
-        if richtig != "" and hmac.compare_digest(eingabe.encode(), richtig.encode()):
-            session["eingeloggt"] = True
-            flash("Du bist angemeldet.")
+        name = request.form.get("name", "")
+        gefunden = anmeldung_pruefen(name, request.form.get("passwort", ""))
+        if gefunden is not None:
+            session.clear()                      # alte Sitzung verwerfen, frisch anfangen
+            session["nutzer_id"] = gefunden
+            flash(f"Hallo {nutzer_name(gefunden)}, du bist angemeldet.")
             return redirect(url_for("startseite"))
-        fehler = "Das Passwort stimmt nicht."
-    return render_template("login.html", fehler=fehler)
+        # Absichtlich nicht verraten, ob der Name oder das Passwort falsch war
+        fehler = "Name oder Passwort stimmt nicht."
+    return render_template("login.html", fehler=fehler, name=name)
 
 
 @app.route("/logout", methods=["POST"])
@@ -80,7 +111,7 @@ def logout():
 def startseite():
     bewertete = []
     unbewertete = []
-    for bohne in rangliste(lade_bohnen()):
+    for bohne in rangliste(lade_bohnen(nutzer_id())):
         eintrag = {
             "name": bohne["name"],
             "herkunft": bohne.get("herkunft", ""),
@@ -98,12 +129,12 @@ def bohne_neu():
     if not eingeloggt():
         return redirect(url_for("login"))
     if request.method == "POST":
-        bohnen = lade_bohnen()
+        bohnen = lade_bohnen(nutzer_id())
         neue_bohne, fehler = bohne_aus_formular(request.form, bohnen)
         if fehler:
             return render_template("bohne_formular.html", fehler=fehler, werte=request.form, bohne=None)
         bohnen.append(neue_bohne)
-        speichere_bohnen(bohnen)
+        speichere_bohnen(nutzer_id(), bohnen)
         flash(f"{neue_bohne['name']} wurde angelegt.")
         return redirect(url_for("bohne_detail", name=neue_bohne["name"]))
     return render_template("bohne_formular.html", fehler=[], werte={}, bohne=None)
@@ -143,7 +174,7 @@ def bohne_foto():
 
 @app.route("/bohne/<name>")
 def bohne_detail(name):
-    bohne = finde_bohne(lade_bohnen(), name)
+    bohne = finde_bohne(lade_bohnen(nutzer_id()), name)
     if bohne is None:
         abort(404)
     bezuege = []
@@ -157,12 +188,12 @@ def bohne_detail(name):
 def bohne_loeschen(name):
     if not eingeloggt():
         return redirect(url_for("login"))
-    bohnen = lade_bohnen()
+    bohnen = lade_bohnen(nutzer_id())
     bohne = finde_bohne(bohnen, name)
     if bohne is None:
         abort(404)
     bohnen.remove(bohne)
-    speichere_bohnen(bohnen)
+    speichere_bohnen(nutzer_id(), bohnen)
     flash(f"{bohne['name']} wurde gelöscht.")
     return redirect(url_for("startseite"))
 
@@ -171,7 +202,7 @@ def bohne_loeschen(name):
 def bohne_bearbeiten(name):
     if not eingeloggt():
         return redirect(url_for("login"))
-    bohnen = lade_bohnen()
+    bohnen = lade_bohnen(nutzer_id())
     bohne = finde_bohne(bohnen, name)
     if bohne is None:
         abort(404)
@@ -184,7 +215,7 @@ def bohne_bearbeiten(name):
             neue_daten["vorschlag"] = bohne["vorschlag"]  # Vorschlag des Beraters auch behalten
         stelle = bohnen.index(bohne)
         bohnen[stelle] = neue_daten                       # alte Bohne ersetzen
-        speichere_bohnen(bohnen)
+        speichere_bohnen(nutzer_id(), bohnen)
         flash(f"{neue_daten['name']} wurde gespeichert.")
         return redirect(url_for("bohne_detail", name=neue_daten["name"]))
     return render_template("bohne_formular.html", fehler=[], werte=bohne_zu_formular(bohne), bohne=bohne)
@@ -194,7 +225,7 @@ def bohne_bearbeiten(name):
 def bezug_neu():
     if not eingeloggt():
         return redirect(url_for("login"))
-    bohnen = lade_bohnen()
+    bohnen = lade_bohnen(nutzer_id())
     namen = []
     ziele = {}      # Röster-Rezept als Kurztext pro Bohne, fürs "Ziel" im Formular
     vorschlaege = {}  # gespeicherter Vorschlag des Dial-in-Beraters pro Bohne
@@ -221,7 +252,7 @@ def bezug_neu():
                 meldung += f" {gramm(bezug['dosis'])} vom Vorrat abgezogen, der Vorrat ist jetzt leer."
             else:
                 meldung += f" {gramm(bezug['dosis'])} vom Vorrat abgezogen, noch {gramm(bohne['vorrat_g'])}."
-        speichere_bohnen(bohnen)
+        speichere_bohnen(nutzer_id(), bohnen)
         flash(meldung)
         return redirect(url_for("bohne_detail", name=bohne["name"]))
 
@@ -236,17 +267,17 @@ def vorschlag_holen_route(name):
     # Dial-in-Berater fragen und den Vorschlag bei der Bohne speichern
     if not eingeloggt():
         return redirect(url_for("login"))
-    bohnen = lade_bohnen()
+    bohnen = lade_bohnen(nutzer_id())
     bohne = finde_bohne(bohnen, name)
     if bohne is None:
         abort(404)
     try:
-        bohne["vorschlag"] = vorschlag_holen(bohne, bohnen, lade_setup())
+        bohne["vorschlag"] = vorschlag_holen(bohne, bohnen, lade_setup(nutzer_id()))
     except Exception:
         app.logger.exception("Dial-in-Vorschlag fehlgeschlagen")
         flash("Der Berater konnte gerade keinen Vorschlag machen. Versuch es nochmal.", "fehler")
         return redirect(url_for("bezug_neu", bohne=bohne["name"]))
-    speichere_bohnen(bohnen)
+    speichere_bohnen(nutzer_id(), bohnen)
     flash(f"Neuer Vorschlag für {bohne['name']} ist da.")
     return redirect(url_for("bezug_neu", bohne=bohne["name"]))
 
@@ -255,7 +286,7 @@ def vorschlag_holen_route(name):
 def bezug_bearbeiten(name, nr):
     if not eingeloggt():
         return redirect(url_for("login"))
-    bohnen = lade_bohnen()
+    bohnen = lade_bohnen(nutzer_id())
     bohne = finde_bohne(bohnen, name)
     if bohne is None or nr < 0 or nr >= len(bohne["bezuege"]):
         abort(404)
@@ -280,7 +311,7 @@ def bezug_bearbeiten(name, nr):
             elif unterschied < 0:
                 meldung += f" {gramm(-unterschied)} zusätzlich vom Vorrat abgezogen, noch {gramm(bohne['vorrat_g'])}."
         bohne["bezuege"][nr] = neuer_bezug
-        speichere_bohnen(bohnen)
+        speichere_bohnen(nutzer_id(), bohnen)
         flash(meldung)
         return redirect(url_for("bohne_detail", name=bohne["name"]))
 
@@ -293,7 +324,7 @@ def bezug_bearbeiten(name, nr):
 def bezug_loeschen(name, nr):
     if not eingeloggt():
         return redirect(url_for("login"))
-    bohnen = lade_bohnen()
+    bohnen = lade_bohnen(nutzer_id())
     bohne = finde_bohne(bohnen, name)
     if bohne is None or nr < 0 or nr >= len(bohne["bezuege"]):
         abort(404)
@@ -303,7 +334,7 @@ def bezug_loeschen(name, nr):
     if request.form.get("zurueck") == "ja" and bohne.get("vorrat_g") is not None and bezug.get("dosis"):
         bohne["vorrat_g"] = bohne["vorrat_g"] + bezug["dosis"]
         meldung += f" {gramm(bezug['dosis'])} zurück in den Vorrat, jetzt {gramm(bohne['vorrat_g'])}."
-    speichere_bohnen(bohnen)
+    speichere_bohnen(nutzer_id(), bohnen)
     flash(meldung)
     return redirect(url_for("bohne_detail", name=bohne["name"]))
 
@@ -313,7 +344,7 @@ def vorrat():
     im_vorrat = []
     leer = []
     unbekannt = []
-    for bohne in sorted(lade_bohnen(), key=lambda b: b["name"].lower()):
+    for bohne in sorted(lade_bohnen(nutzer_id()), key=lambda b: b["name"].lower()):
         menge = bohne.get("vorrat_g")
         eintrag = {"name": bohne["name"], "menge": menge, "bezuege_uebrig": None}
         if menge is None:
@@ -332,7 +363,7 @@ def vorrat():
 def vorrat_setzen(name):
     if not eingeloggt():
         return redirect(url_for("login"))
-    bohnen = lade_bohnen()
+    bohnen = lade_bohnen(nutzer_id())
     bohne = finde_bohne(bohnen, name)
     if bohne is None:
         abort(404)
@@ -352,7 +383,7 @@ def vorrat_setzen(name):
             # Korrigieren: die eingegebene Menge ist der neue Vorrat
             bohne["vorrat_g"] = menge
             flash(f"Vorrat von {bohne['name']} auf {gramm(menge)} korrigiert.")
-        speichere_bohnen(bohnen)
+        speichere_bohnen(nutzer_id(), bohnen)
     return redirect(url_for("vorrat"))
 
 
@@ -374,10 +405,18 @@ def setup():
             "muehle": request.form.get("muehle", "").strip()[:80],
             "erkenntnisse": erkenntnisse,
         }
-        speichere_setup(neues_setup)
+        speichere_setup(nutzer_id(), neues_setup)
         flash("Dein Setup wurde gespeichert.")
         return redirect(url_for("setup"))
-    return render_template("setup.html", setup=lade_setup(), max_erkenntnisse=MAX_ERKENNTNISSE)
+    return render_template("setup.html", setup=lade_setup(nutzer_id()), max_erkenntnisse=MAX_ERKENNTNISSE)
+
+
+##### ===== DATENSCHUTZ =====
+
+
+@app.route("/datenschutz")
+def datenschutz():
+    return render_template("datenschutz.html")
 
 
 ##### ===== BACKUP =====
@@ -391,8 +430,21 @@ def backup():
     if not erwartet or not hmac.compare_digest(geschickt, erwartet):
         abort(403)
 
-    bohnen = lade_bohnen()
-    text = json.dumps(bohnen, ensure_ascii=False, indent=4)
+    # Alle Nutzer mit Setup und Bohnen (ohne Passwort-Hashes)
+    verbindung = verbinden()
+    try:
+        alle = verbindung.execute("SELECT id, name, ki_limit FROM nutzer ORDER BY id").fetchall()
+    finally:
+        verbindung.close()
+    daten = []
+    for zeile in alle:
+        daten.append({
+            "name": zeile["name"],
+            "ki_limit": zeile["ki_limit"],
+            "setup": lade_setup(zeile["id"]),
+            "bohnen": lade_bohnen(zeile["id"]),
+        })
+    text = json.dumps(daten, ensure_ascii=False, indent=4)
     return Response(text, mimetype="application/json")
 
 

@@ -1,8 +1,5 @@
-import json
-from pathlib import Path
-
-# Eigene Datei für "Mein Setup", getrennt von den Bohnen
-SETUP_DATEI = Path(__file__).parent / "setup.json"
+##### ===== MEIN SETUP (jetzt mit der Datenbank, eins pro Nutzer) =====
+from datenbank import verbinden
 
 LEERES_SETUP = {"maschine": "", "muehle": "", "erkenntnisse": ""}
 
@@ -10,19 +7,32 @@ LEERES_SETUP = {"maschine": "", "muehle": "", "erkenntnisse": ""}
 MAX_ERKENNTNISSE = 1500
 
 
-def lade_setup():
-    # Gibt es noch kein Setup, kommt ein leeres zurück (kein Absturz)
+def lade_setup(nutzer_id):
+    # Gibt es noch kein Setup, kommt eine KOPIE des leeren zurück (Vorlage bleibt unverändert)
+    verbindung = verbinden()
     try:
-        with open(SETUP_DATEI, "r", encoding="utf-8") as datei:
-            setup = json.load(datei)
-    except FileNotFoundError:
+        zeile = verbindung.execute(
+            "SELECT maschine, muehle, erkenntnisse FROM setups WHERE nutzer_id = ?", (nutzer_id,)
+        ).fetchone()
+    finally:
+        verbindung.close()
+    if zeile is None:
         return dict(LEERES_SETUP)
-    # Fehlende Schlüssel ergänzen, falls später neue Felder dazukommen
-    for schluessel, wert in LEERES_SETUP.items():
-        setup.setdefault(schluessel, wert)
-    return setup
+    return dict(zeile)
 
 
-def speichere_setup(setup):
-    with open(SETUP_DATEI, "w", encoding="utf-8") as datei:
-        json.dump(setup, datei, ensure_ascii=False, indent=4)
+def speichere_setup(nutzer_id, setup):
+    # Gibt es schon ein Setup → überschreiben, sonst neu anlegen ("Upsert")
+    verbindung = verbinden()
+    try:
+        verbindung.execute(
+            """INSERT INTO setups (nutzer_id, maschine, muehle, erkenntnisse) VALUES (?, ?, ?, ?)
+               ON CONFLICT (nutzer_id) DO UPDATE SET
+                   maschine = excluded.maschine,
+                   muehle = excluded.muehle,
+                   erkenntnisse = excluded.erkenntnisse""",
+            (nutzer_id, setup["maschine"], setup["muehle"], setup["erkenntnisse"]),
+        )
+        verbindung.commit()
+    finally:
+        verbindung.close()

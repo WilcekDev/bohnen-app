@@ -4,9 +4,8 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <title>{% block titel %}Bohnen{% endblock %}</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..100,400..800&display=swap" rel="stylesheet">
+    <!-- Schrift liegt auf unserem eigenen Server (kein Google Fonts → keine Daten an Google) -->
+    <link rel="preload" href="{{ url_for('static', filename='fonts/archivo-latin.woff2') }}" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 
     <!-- App-Icon und Verhalten am Home-Bildschirm -->
@@ -30,12 +29,15 @@
 
         <footer class="fusszeile">
             {% if eingeloggt %}
+                <span>Angemeldet als {{ anzeige_name }}</span>
                 <form method="post" action="{{ url_for('logout') }}">
                     <button class="link-knopf" type="submit">Abmelden</button>
                 </form>
             {% else %}
+                {% if anzeige_name %}<span>Du siehst die Bohnen von {{ anzeige_name }}</span>{% endif %}
                 <a href="{{ url_for('login') }}">Anmelden</a>
             {% endif %}
+            <a href="{{ url_for('datenschutz') }}">Datenschutz</a>
         </footer>
     </main>
 

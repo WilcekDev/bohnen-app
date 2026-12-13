@@ -5,7 +5,7 @@
 {% block inhalt %}
     <a class="zurueck" href="{{ url_for('startseite') }}">Zurück zur Rangliste</a>
     <h1 class="seitentitel">Anmelden</h1>
-    <p class="unterzeile">Zum Hinzufügen, Bearbeiten und Löschen von Bohnen.</p>
+    <p class="unterzeile">Mit deinem Konto siehst und bearbeitest du deine eigenen Bohnen.</p>
 
     {% if fehler %}
         <div class="fehlerbox" role="alert">
@@ -13,9 +13,12 @@
         </div>
     {% endif %}
 
-    <form class="formular" method="post">
+    <form class="formular" method="post" action="{{ url_for('login') }}">
+        <label>Name
+            <input name="name" value="{{ name }}" autocomplete="username" autocapitalize="none" required autofocus>
+        </label>
         <label>Passwort
-            <input type="password" name="passwort" autocomplete="current-password" required autofocus>
+            <input type="password" name="passwort" autocomplete="current-password" required>
         </label>
         <button class="knopf" type="submit">Anmelden</button>
     </form>

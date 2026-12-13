@@ -433,14 +433,13 @@ def backup():
     # Alle Nutzer mit Setup und Bohnen (ohne Passwort-Hashes)
     verbindung = verbinden()
     try:
-        alle = verbindung.execute("SELECT id, name, ki_limit FROM nutzer ORDER BY id").fetchall()
+        alle = verbindung.execute("SELECT id, name FROM nutzer ORDER BY id").fetchall()
     finally:
         verbindung.close()
     daten = []
     for zeile in alle:
         daten.append({
             "name": zeile["name"],
-            "ki_limit": zeile["ki_limit"],
             "setup": lade_setup(zeile["id"]),
             "bohnen": lade_bohnen(zeile["id"]),
         })

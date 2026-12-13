@@ -10,7 +10,6 @@ CREATE TABLE IF NOT EXISTS nutzer (
     id             INTEGER PRIMARY KEY,
     name           TEXT NOT NULL UNIQUE,
     passwort_hash  TEXT NOT NULL,
-    ki_limit       INTEGER NOT NULL DEFAULT 20,
     erstellt       TEXT NOT NULL
 );
 
@@ -60,12 +59,6 @@ CREATE TABLE IF NOT EXISTS bezuege (
     notiz        TEXT NOT NULL DEFAULT ''
 );
 
-CREATE TABLE IF NOT EXISTS ki_nutzung (
-    id         INTEGER PRIMARY KEY,
-    nutzer_id  INTEGER NOT NULL REFERENCES nutzer(id) ON DELETE CASCADE,
-    zeitpunkt  TEXT NOT NULL,
-    art        TEXT NOT NULL
-);
 """
 
 
@@ -77,8 +70,21 @@ def verbinden():
     return verbindung
 
 
+def alte_teile_entfernen(verbindung):
+    # Schema-Migration: Was frühere Versionen angelegt haben, aber nicht mehr gebraucht wird.
+    # (CREATE TABLE IF NOT EXISTS ändert bestehende Tabellen nicht, darum hier von Hand.)
+    spalten = [zeile["name"] for zeile in verbindung.execute("PRAGMA table_info(nutzer)")]
+    if "ki_limit" in spalten:
+        try:
+            verbindung.execute("ALTER TABLE nutzer DROP COLUMN ki_limit")
+        except sqlite3.OperationalError:
+            pass    # sehr alte SQLite-Versionen können das nicht; die Spalte stört dann aber auch nicht
+    verbindung.execute("DROP TABLE IF EXISTS ki_nutzung")
+
+
 def tabellen_anlegen():
     verbindung = verbinden()
     verbindung.executescript(SCHEMA)                  # mehrere SQL-Befehle auf einmal
+    alte_teile_entfernen(verbindung)
     verbindung.commit()
     verbindung.close()

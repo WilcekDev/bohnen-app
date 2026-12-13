@@ -44,13 +44,13 @@ def anmeldung_pruefen(name, passwort):
     return None
 
 
-def nutzer_anlegen(name, passwort, ki_limit=20):
+def nutzer_anlegen(name, passwort):
     # Neuer Nutzer + leeres Setup, in einer Transaktion. Gibt die neue id zurück.
     verbindung = verbinden()
     try:
         cursor = verbindung.execute(
-            "INSERT INTO nutzer (name, passwort_hash, ki_limit, erstellt) VALUES (?, ?, ?, ?)",
-            (name.strip().lower(), generate_password_hash(passwort), ki_limit,
+            "INSERT INTO nutzer (name, passwort_hash, erstellt) VALUES (?, ?, ?)",
+            (name.strip().lower(), generate_password_hash(passwort),
              datetime.now().isoformat(timespec="seconds")),
         )
         nutzer_id = cursor.lastrowid

@@ -80,7 +80,10 @@
         </div>
     {% endif %}
 
-    <form class="formular" method="post">
+    {# Ziel immer ausdrücklich angeben: Nach dem Packungsfoto steht in der Adresszeile /bohne/foto,
+       ohne action würde "Bohne speichern" sonst dorthin schicken. #}
+    <form class="formular" method="post"
+          action="{% if bohne %}{{ url_for('bohne_bearbeiten', name=bohne.name) }}{% else %}{{ url_for('bohne_neu') }}{% endif %}">
         <fieldset>
             <legend>Die Bohne</legend>
             <label>Name

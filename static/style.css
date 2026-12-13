@@ -295,7 +295,8 @@ a:focus-visible {
 }
 
 .formular input,
-.formular select {
+.formular select,
+.formular textarea {
     font: inherit;
     font-size: 1.0625rem;   /* ab 16px zoomt das iPhone nicht beim Tippen */
     color: var(--tinte);
@@ -309,7 +310,8 @@ a:focus-visible {
 }
 
 .formular input:focus,
-.formular select:focus {
+.formular select:focus,
+.formular textarea:focus {
     outline: 2px solid var(--gruen);
     outline-offset: 1px;
     border-color: var(--gruen);
@@ -871,4 +873,20 @@ a:focus-visible {
 .setup-liste dd {
     margin: 0 0 1rem;
     font-weight: 700;
+}
+
+.hinweis-klein {
+    color: var(--grau);
+    font-size: 0.85rem;
+    margin: 0;
+}
+
+.setup-liste .erkenntnisse {
+    font-weight: 400;
+    white-space: pre-line;
+}
+
+.formular textarea {
+    resize: vertical;
+    line-height: 1.45;
 }

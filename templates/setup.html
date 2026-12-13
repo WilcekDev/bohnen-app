@@ -17,6 +17,13 @@
                     <input name="muehle" maxlength="80" value="{{ setup.muehle }}" placeholder="z. B. DF54">
                 </label>
             </fieldset>
+            <fieldset>
+                <legend>Meine Erkenntnisse</legend>
+                <label>Eine Erkenntnis pro Zeile. Der Dial-in-Berater bekommt sie bei jedem Vorschlag mit.
+                    <textarea name="erkenntnisse" rows="7" maxlength="{{ max_erkenntnisse }}" placeholder="z. B.&#10;Mit Puck-Screen 17,5 g, ohne 18 g.&#10;Nach Temperaturwechsel erst Wasser durch die Gruppe laufen lassen.&#10;Süße baut sich langsamer auf: 1–2 Minuten warten, dann probieren.">{{ setup.erkenntnisse }}</textarea>
+                </label>
+                <p class="hinweis-klein">Höchstens {{ max_erkenntnisse }} Zeichen. Halte die Liste kurz und aktuell.</p>
+            </fieldset>
             <button class="knopf" type="submit">Setup speichern</button>
         </form>
     {% else %}
@@ -25,6 +32,10 @@
             <dd>{{ setup.maschine or "nicht angegeben" }}</dd>
             <dt>Mühle</dt>
             <dd>{{ setup.muehle or "nicht angegeben" }}</dd>
+            {% if setup.erkenntnisse %}
+                <dt>Erkenntnisse</dt>
+                <dd class="erkenntnisse">{{ setup.erkenntnisse }}</dd>
+            {% endif %}
         </dl>
     {% endif %}
 {% endblock %}

@@ -4,7 +4,10 @@ from pathlib import Path
 # Eigene Datei für "Mein Setup", getrennt von den Bohnen
 SETUP_DATEI = Path(__file__).parent / "setup.json"
 
-LEERES_SETUP = {"maschine": "", "muehle": ""}
+LEERES_SETUP = {"maschine": "", "muehle": "", "erkenntnisse": ""}
+
+# Höchstlänge für "Meine Erkenntnisse": hält die Liste sauber und die KI-Anfrage günstig
+MAX_ERKENNTNISSE = 1500
 
 
 def lade_setup():

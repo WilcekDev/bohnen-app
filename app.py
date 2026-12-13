@@ -8,7 +8,7 @@ from PIL import UnidentifiedImageError
 from flask import (Flask, render_template, abort, request, redirect, url_for, session, flash,
                    Response)
 from datei import lade_bohnen, speichere_bohnen
-from einstellungen import lade_setup, speichere_setup
+from einstellungen import lade_setup, speichere_setup, MAX_ERKENNTNISSE
 from vergleich import vergleich, rezept_text
 from helfer import rangliste, bester_schnitt, finde_bohne, bewertung_schnitt
 from packung import bild_vorbereiten, packung_lesen, ki_zu_bohne, ki_hinweis
@@ -331,14 +331,20 @@ def setup():
     if request.method == "POST":
         if not eingeloggt():
             return redirect(url_for("login"))
+        erkenntnisse = request.form.get("erkenntnisse", "").strip()
+        if len(erkenntnisse) > MAX_ERKENNTNISSE:
+            flash(f"Meine Erkenntnisse: höchstens {MAX_ERKENNTNISSE} Zeichen "
+                  f"(gerade {len(erkenntnisse)}). Bitte kürzen.", "fehler")
+            return render_template("setup.html", setup=request.form, max_erkenntnisse=MAX_ERKENNTNISSE)
         neues_setup = {
             "maschine": request.form.get("maschine", "").strip()[:80],
             "muehle": request.form.get("muehle", "").strip()[:80],
+            "erkenntnisse": erkenntnisse,
         }
         speichere_setup(neues_setup)
         flash("Dein Setup wurde gespeichert.")
         return redirect(url_for("setup"))
-    return render_template("setup.html", setup=lade_setup())
+    return render_template("setup.html", setup=lade_setup(), max_erkenntnisse=MAX_ERKENNTNISSE)
 
 
 ##### ===== BACKUP =====

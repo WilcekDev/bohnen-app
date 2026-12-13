@@ -890,3 +890,78 @@ a:focus-visible {
     resize: vertical;
     line-height: 1.45;
 }
+
+/* ===== Dial-in-Berater im Formular "Neuer Bezug" ===== */
+.berater {
+    border: 2px solid var(--gruen);
+    border-radius: 0.75rem;
+    padding: 0.85rem 1rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+.berater[hidden],
+.berater [hidden] {
+    display: none;
+}
+
+.berater p {
+    margin: 0;
+}
+
+.berater-titel {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.85rem;
+    color: var(--grau);
+}
+
+/* Kleiner Wertungs-Ring als Symbol des Beraters */
+.berater-ring {
+    width: 0.9rem;
+    height: 0.9rem;
+    border-radius: 50%;
+    border: 3px solid var(--gruen);
+    border-right-color: var(--ring-leer);
+}
+
+.berater-werte {
+    font-weight: 700;
+    color: var(--gruen);
+    font-variant-numeric: tabular-nums;
+}
+
+.berater-aenderung {
+    font-weight: 700;
+    font-size: 0.95rem;
+}
+
+.berater-grund,
+.berater-leer {
+    color: var(--grau);
+    font-size: 0.95rem;
+    line-height: 1.45;
+}
+
+.berater .knopf-klein {
+    align-self: flex-start;
+    margin-top: 0.25rem;
+    font: inherit;
+    font-weight: 700;
+    font-size: 0.95rem;
+    background: transparent;
+    cursor: pointer;
+}
+
+.berater .knopf-klein:hover {
+    background: var(--gruen);
+    color: var(--weiss);
+}
+
+/* Warte-Anzeige im Berater-Fenster: ohne zweiten Rahmen */
+.berater .foto-warten {
+    border: 0;
+    padding: 0.25rem 0 0;
+}

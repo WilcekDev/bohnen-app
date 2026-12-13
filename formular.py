@@ -31,6 +31,10 @@ def liste_aus_text(text):
     return ergebnis
 
 
+# Feste Auswahl, damit Code und KI immer dieselben Wörter bekommen
+ROESTGRADE = ["hell", "mittel", "mittel-dunkel", "dunkel"]
+
+
 def bohne_aus_formular(formular, bohnen, alter_name=None):
     # alter_name: beim Bearbeiten der bisherige Name, beim Neu-Anlegen None
     fehler = []
@@ -68,6 +72,11 @@ def bohne_aus_formular(formular, bohnen, alter_name=None):
 
     vorrat = zahl_lesen(formular.get("vorrat_g", ""), "Vorrat", 0, 5000, fehler)
 
+    roestgrad = formular.get("roestgrad", "")
+    if roestgrad != "" and roestgrad not in ROESTGRADE:
+        fehler.append("Röstgrad: Bitte einen Wert aus der Liste wählen.")
+        roestgrad = ""
+
     bohne = {
         "name": name,
         "roester": formular.get("roester", "").strip(),
@@ -75,6 +84,9 @@ def bohne_aus_formular(formular, bohnen, alter_name=None):
         "anbaugebiet": formular.get("anbaugebiet", "").strip(),
         "sorte": formular.get("sorte", "").strip(),
         "typ": formular.get("typ", ""),
+        "roestgrad": roestgrad,
+        "aufbereitung": formular.get("aufbereitung", "").strip(),
+        "hoehe": formular.get("hoehe", "").strip(),
         "anteile": anteile,
         "cupping_notes": liste_aus_text(formular.get("cupping_notes", "")),
         "muehle": formular.get("muehle", "").strip(),
@@ -103,6 +115,9 @@ def bohne_zu_formular(bohne):
         "anbaugebiet": bohne.get("anbaugebiet", ""),
         "sorte": bohne.get("sorte", ""),
         "typ": bohne.get("typ", ""),
+        "roestgrad": bohne.get("roestgrad", ""),
+        "aufbereitung": bohne.get("aufbereitung", ""),
+        "hoehe": bohne.get("hoehe", ""),
         "arabica": zahl_als_text(anteile.get("arabica")),
         "robusta": zahl_als_text(anteile.get("robusta")),
         "cupping_notes": ", ".join(bohne.get("cupping_notes", [])),

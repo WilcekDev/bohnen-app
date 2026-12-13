@@ -34,6 +34,9 @@ genau in diesem Aufbau:
   "anbaugebiet": "Region, z. B. Nyeri",
   "sorte": "Varietät, z. B. SL28, SL34",
   "typ": "Single Origin" oder "Blend" oder "",
+  "roestgrad": "hell" oder "mittel" oder "mittel-dunkel" oder "dunkel" oder "",
+  "aufbereitung": "z. B. gewaschen, natural, honey",
+  "hoehe": "Anbauhöhe, z. B. 1.400–1.600 m",
   "anteile": {"arabica": 60, "robusta": 40},
   "cupping_notes": ["Johannisbeere", "Zitrus"],
   "roester_rezept": {"dosis": 18, "gewicht": 40, "dauer": 28, "temperatur": "93 °C"},
@@ -124,6 +127,10 @@ def ki_zu_bohne(daten):
     if typ not in ["Single Origin", "Blend"]:
         typ = ""
 
+    roestgrad = text(daten.get("roestgrad")).lower()
+    if roestgrad not in ["hell", "mittel", "mittel-dunkel", "dunkel"]:
+        roestgrad = ""
+
     return {
         "name": text(daten.get("name")),
         "roester": text(daten.get("roester")),
@@ -131,6 +138,9 @@ def ki_zu_bohne(daten):
         "anbaugebiet": text(daten.get("anbaugebiet")),
         "sorte": text(daten.get("sorte")),
         "typ": typ,
+        "roestgrad": roestgrad,
+        "aufbereitung": text(daten.get("aufbereitung")),
+        "hoehe": text(daten.get("hoehe")),
         "anteile": anteile,
         "cupping_notes": notes,
         "muehle": "",

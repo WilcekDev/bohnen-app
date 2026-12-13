@@ -107,6 +107,22 @@
                     <option value="Blend" {% if werte.get('typ') == 'Blend' %}selected{% endif %}>Blend</option>
                 </select>
             </label>
+            <label>Röstgrad
+                <select name="roestgrad">
+                    <option value="" {% if not werte.get('roestgrad') %}selected{% endif %}>nicht angegeben</option>
+                    {% for stufe in roestgrade %}
+                        <option value="{{ stufe }}" {% if werte.get('roestgrad') == stufe %}selected{% endif %}>{{ stufe }}</option>
+                    {% endfor %}
+                </select>
+            </label>
+            <div class="zweispaltig">
+                <label>Aufbereitung
+                    <input name="aufbereitung" value="{{ werte.get('aufbereitung', '') }}" placeholder="z. B. gewaschen">
+                </label>
+                <label>Anbauhöhe
+                    <input name="hoehe" value="{{ werte.get('hoehe', '') }}" placeholder="z. B. 1.400–1.600 m">
+                </label>
+            </div>
             <div class="zweispaltig">
                 <label>Arabica in %
                     <input name="arabica" inputmode="decimal" value="{{ werte.get('arabica', '') }}">

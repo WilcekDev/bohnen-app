@@ -42,6 +42,29 @@
                 <span class="ziel-label">Ziel laut Röster</span>
                 <span id="ziel-text">{{ ziele.get(werte.get('bohne', ''), '') }}</span>
             </p>
+            {% if not bearbeiten %}
+                <div class="berater" id="berater" hidden>
+                    <p class="berater-titel">
+                        <span class="berater-ring" aria-hidden="true"></span>
+                        Vorschlag für diesen Shot
+                    </p>
+                    <div id="berater-inhalt" hidden>
+                        <p class="berater-werte" id="berater-werte"></p>
+                        <p class="berater-aenderung" id="berater-aenderung"></p>
+                        <p class="berater-grund" id="berater-grund"></p>
+                        <button class="knopf-klein" type="button" id="uebernehmen">Werte übernehmen</button>
+                    </div>
+                    <p class="berater-leer" id="berater-leer" hidden>Der Berater kennt deine Bezüge und dein Setup und schlägt den nächsten Shot vor.</p>
+                    <button class="knopf-klein" type="submit" form="vorschlag-form" id="vorschlag-knopf" hidden>Vorschlag für den nächsten Shot holen</button>
+                    <div class="foto-warten" id="berater-warten" role="status" hidden>
+                        <span class="lade-ring" aria-hidden="true"></span>
+                        <span class="foto-texte">
+                            <span class="foto-titel">Berater denkt nach …</span>
+                            <span class="foto-unter">Das dauert ein paar Sekunden.</span>
+                        </span>
+                    </div>
+                </div>
+            {% endif %}
             <div class="zweispaltig">
                 <label>Dosis in g
                     <input name="dosis" inputmode="decimal" value="{{ werte.get('dosis', '') }}" required>
@@ -93,6 +116,11 @@
         <button class="knopf" type="submit">{% if bearbeiten %}Änderungen speichern{% else %}Bezug speichern{% endif %}</button>
     </form>
 
+    {% if not bearbeiten %}
+        <!-- Eigenes Formular für "Vorschlag holen" (Formulare dürfen nicht ineinander stecken) -->
+        <form id="vorschlag-form" method="post" action=""></form>
+    {% endif %}
+
     {% if bearbeiten %}
         <form class="loeschen" method="post"
               action="{{ url_for('bezug_loeschen', name=bearbeiten.bohne, nr=bearbeiten.nr) }}"
@@ -116,8 +144,83 @@
                 const text = ziele[auswahl.value] || "";
                 document.getElementById("ziel-text").textContent = text;
                 document.getElementById("ziel").hidden = (text === "");
+                uebernommenesLeeren();
+                beraterZeigen();
             });
         }
+
+        {% if not bearbeiten %}
+        // Dial-in-Berater: Fenster passend zur gewählten Bohne füllen
+        const vorschlaege = {{ vorschlaege|tojson }};
+        const vorschlagAdresse = "{{ url_for('vorschlag_holen_route', name='BOHNE') }}";
+
+        function beraterZeigen() {
+            const name = auswahl.value;
+            const v = vorschlaege[name];
+            document.getElementById("berater").hidden = !v;
+            if (!v) {
+                return;
+            }
+            document.getElementById("vorschlag-form").action =
+                vorschlagAdresse.replace("BOHNE", encodeURIComponent(name));
+
+            const knopf = document.getElementById("vorschlag-knopf");
+            document.getElementById("uebernehmen").textContent = "Werte übernehmen";
+            document.getElementById("berater-inhalt").hidden = !v.vorhanden;
+            document.getElementById("berater-leer").hidden = v.vorhanden;
+
+            if (v.vorhanden) {
+                document.getElementById("berater-werte").textContent = v.werte;
+                document.getElementById("berater-aenderung").textContent = v.aenderung;
+                document.getElementById("berater-grund").textContent = v.begruendung;
+            }
+            // Holen-Knopf nur, wenn es keinen aktuellen Vorschlag gibt (spart Kosten)
+            knopf.hidden = v.vorhanden;
+        }
+
+        // "Werte übernehmen": Dosis, Mahlgrad, Temperatur als Wert eintragen,
+        // Gewicht und Dauer nur als Platzhalter "Ziel: …" (die misst du selbst)
+        let uebernommen = {};   // merkt sich, was der Knopf eingetragen hat
+
+        document.getElementById("uebernehmen").addEventListener("click", function () {
+            const v = vorschlaege[auswahl.value];
+            uebernommen = {};
+            for (const [feld, wert] of Object.entries(v.uebernehmen)) {
+                if (wert !== "") {
+                    document.querySelector('[name="' + feld + '"]').value = wert;
+                    uebernommen[feld] = wert;
+                }
+            }
+            for (const [feld, wert] of Object.entries(v.ziele)) {
+                if (wert !== "") {
+                    document.querySelector('[name="' + feld + '"]').placeholder = "Ziel: " + wert;
+                }
+            }
+            this.textContent = "Übernommen ✓";
+        });
+
+        function uebernommenesLeeren() {
+            // Beim Bohnenwechsel: nur leeren, was der Knopf eingetragen hat
+            // und was du seither nicht selbst geändert hast
+            for (const [feld, wert] of Object.entries(uebernommen)) {
+                const eingabe = document.querySelector('[name="' + feld + '"]');
+                if (eingabe.value === wert) {
+                    eingabe.value = "";
+                }
+            }
+            uebernommen = {};
+            document.querySelector('[name="gewicht"]').placeholder = "";
+            document.querySelector('[name="dauer"]').placeholder = "";
+        }
+
+        // Warte-Anzeige, während der Berater nachdenkt
+        document.getElementById("vorschlag-form").addEventListener("submit", function () {
+            document.getElementById("vorschlag-knopf").hidden = true;
+            document.getElementById("berater-warten").hidden = false;
+        });
+
+        beraterZeigen();
+        {% endif %}
 
         // Stoppuhr: läuft im Browser, zählt live hoch und trägt am Ende die Zeit ins Feld "Dauer" ein
         const anzeige = document.getElementById("anzeige");

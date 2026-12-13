@@ -8,12 +8,13 @@ from PIL import UnidentifiedImageError
 from flask import (Flask, render_template, abort, request, redirect, url_for, session, flash,
                    Response)
 from datei import lade_bohnen, speichere_bohnen
+from berater import vorschlag_holen, vorschlag_fuer_anzeige
 from einstellungen import lade_setup, speichere_setup, MAX_ERKENNTNISSE
 from vergleich import vergleich, rezept_text
 from helfer import rangliste, bester_schnitt, finde_bohne, bewertung_schnitt
 from packung import bild_vorbereiten, packung_lesen, ki_zu_bohne, ki_hinweis
 from formular import (bohne_aus_formular, bohne_zu_formular, bezug_aus_formular,
-                      bezug_zu_formular, zahl_lesen, KATEGORIEN)
+                      bezug_zu_formular, zahl_lesen, KATEGORIEN, ROESTGRADE)
 
 load_dotenv(Path(__file__).parent / ".env")
 
@@ -22,6 +23,12 @@ app.config["MAX_CONTENT_LENGTH"] = 20 * 1024 * 1024   # Uploads höchstens 20 MB
 app.secret_key = os.environ.get("SECRET_KEY")
 if not app.secret_key:
     raise RuntimeError("SECRET_KEY fehlt: Bitte eine .env-Datei anlegen (siehe README).")
+
+
+@app.context_processor
+def auswahl_fuer_vorlagen():
+    # Feste Auswahllisten, die mehrere Vorlagen brauchen
+    return {"roestgrade": ROESTGRADE}
 
 
 ##### ===== HILFE FÜR MELDUNGEN =====
@@ -173,6 +180,8 @@ def bohne_bearbeiten(name):
         if fehler:
             return render_template("bohne_formular.html", fehler=fehler, werte=request.form, bohne=bohne)
         neue_daten["bezuege"] = bohne["bezuege"]          # Bezüge behalten!
+        if "vorschlag" in bohne:
+            neue_daten["vorschlag"] = bohne["vorschlag"]  # Vorschlag des Beraters auch behalten
         stelle = bohnen.index(bohne)
         bohnen[stelle] = neue_daten                       # alte Bohne ersetzen
         speichere_bohnen(bohnen)
@@ -188,9 +197,11 @@ def bezug_neu():
     bohnen = lade_bohnen()
     namen = []
     ziele = {}      # Röster-Rezept als Kurztext pro Bohne, fürs "Ziel" im Formular
+    vorschlaege = {}  # gespeicherter Vorschlag des Dial-in-Beraters pro Bohne
     for bohne in bohnen:
         namen.append(bohne["name"])
         ziele[bohne["name"]] = rezept_text(bohne.get("roester_rezept"))
+        vorschlaege[bohne["name"]] = vorschlag_fuer_anzeige(bohne)
     namen = sorted(namen, key=str.lower)
 
     if request.method == "POST":
@@ -200,7 +211,8 @@ def bezug_neu():
             fehler.insert(0, "Bohne: Bitte eine Bohne auswählen.")
         if fehler:
             return render_template("bezug_formular.html", fehler=fehler, werte=request.form,
-                                   namen=namen, kategorien=KATEGORIEN, bearbeiten=None, ziele=ziele)
+                                   namen=namen, kategorien=KATEGORIEN, bearbeiten=None, ziele=ziele,
+                                   vorschlaege=vorschlaege)
         bohne["bezuege"].append(bezug)
         meldung = "Bezug gespeichert."
         if bohne.get("vorrat_g") is not None:
@@ -215,7 +227,28 @@ def bezug_neu():
 
     werte = {"bohne": request.args.get("bohne", "")}
     return render_template("bezug_formular.html", fehler=[], werte=werte,
-                           namen=namen, kategorien=KATEGORIEN, bearbeiten=None, ziele=ziele)
+                           namen=namen, kategorien=KATEGORIEN, bearbeiten=None, ziele=ziele,
+                           vorschlaege=vorschlaege)
+
+
+@app.route("/bohne/<name>/vorschlag", methods=["POST"])
+def vorschlag_holen_route(name):
+    # Dial-in-Berater fragen und den Vorschlag bei der Bohne speichern
+    if not eingeloggt():
+        return redirect(url_for("login"))
+    bohnen = lade_bohnen()
+    bohne = finde_bohne(bohnen, name)
+    if bohne is None:
+        abort(404)
+    try:
+        bohne["vorschlag"] = vorschlag_holen(bohne, bohnen, lade_setup())
+    except Exception:
+        app.logger.exception("Dial-in-Vorschlag fehlgeschlagen")
+        flash("Der Berater konnte gerade keinen Vorschlag machen. Versuch es nochmal.", "fehler")
+        return redirect(url_for("bezug_neu", bohne=bohne["name"]))
+    speichere_bohnen(bohnen)
+    flash(f"Neuer Vorschlag für {bohne['name']} ist da.")
+    return redirect(url_for("bezug_neu", bohne=bohne["name"]))
 
 
 @app.route("/bohne/<name>/bezug/<int:nr>/bearbeiten", methods=["GET", "POST"])

@@ -238,7 +238,7 @@ a:focus-visible {
     right: 0;
     bottom: 0;
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(4, minmax(0, 1fr));
     background: var(--weiss);
     border-top: 1px solid var(--linie);
     padding: 0.6rem 0 calc(0.6rem + env(safe-area-inset-bottom));
@@ -854,4 +854,21 @@ a:focus-visible {
 .ki-hinweis ul {
     margin: 0 0 0.35rem;
     padding-left: 1.2rem;
+}
+
+/* ===== Mein Setup (nur ansehen) ===== */
+.setup-liste {
+    margin: 0;
+    border-top: 3px solid var(--tinte);
+    padding-top: 0.9rem;
+}
+
+.setup-liste dt {
+    color: var(--grau);
+    font-size: 0.9rem;
+}
+
+.setup-liste dd {
+    margin: 0 0 1rem;
+    font-weight: 700;
 }

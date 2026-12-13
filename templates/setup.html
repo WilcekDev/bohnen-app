@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+
+{% block titel %}Mein Setup – Bohnen{% endblock %}
+
+{% block inhalt %}
+    <h1 class="seitentitel">Mein Setup</h1>
+    <p class="unterzeile">Der Dial-in-Berater richtet seine Vorschläge danach aus. Ein Mahlgrad „22“ bedeutet auf jeder Mühle etwas anderes.</p>
+
+    {% if eingeloggt %}
+        <form class="formular" method="post">
+            <fieldset>
+                <legend>Deine Geräte</legend>
+                <label>Maschine
+                    <input name="maschine" maxlength="80" value="{{ setup.maschine }}" placeholder="z. B. Philips Barista Brew">
+                </label>
+                <label>Mühle
+                    <input name="muehle" maxlength="80" value="{{ setup.muehle }}" placeholder="z. B. DF54">
+                </label>
+            </fieldset>
+            <button class="knopf" type="submit">Setup speichern</button>
+        </form>
+    {% else %}
+        <dl class="setup-liste">
+            <dt>Maschine</dt>
+            <dd>{{ setup.maschine or "nicht angegeben" }}</dd>
+            <dt>Mühle</dt>
+            <dd>{{ setup.muehle or "nicht angegeben" }}</dd>
+        </dl>
+    {% endif %}
+{% endblock %}

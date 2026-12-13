@@ -52,6 +52,10 @@
             <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 8h12l-1 12H7L6 8z"/><path d="M9 8V5h6v3"/></svg>
             Vorrat
         </a>
+        <a class="tab" href="{{ url_for('setup') }}" {% if request.endpoint == 'setup' %}aria-current="page"{% endif %}>
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg>
+            Setup
+        </a>
     </nav>
 </body>
 </html>

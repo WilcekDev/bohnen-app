@@ -2,3 +2,4 @@ __pycache__/
 .venv/
 bohnen.json
 .env
+setup.json

@@ -8,6 +8,7 @@ from PIL import UnidentifiedImageError
 from flask import (Flask, render_template, abort, request, redirect, url_for, session, flash,
                    Response)
 from datei import lade_bohnen, speichere_bohnen
+from einstellungen import lade_setup, speichere_setup
 from vergleich import vergleich, rezept_text
 from helfer import rangliste, bester_schnitt, finde_bohne, bewertung_schnitt
 from packung import bild_vorbereiten, packung_lesen, ki_zu_bohne, ki_hinweis
@@ -320,6 +321,24 @@ def vorrat_setzen(name):
             flash(f"Vorrat von {bohne['name']} auf {gramm(menge)} korrigiert.")
         speichere_bohnen(bohnen)
     return redirect(url_for("vorrat"))
+
+
+##### ===== MEIN SETUP =====
+
+
+@app.route("/setup", methods=["GET", "POST"])
+def setup():
+    if request.method == "POST":
+        if not eingeloggt():
+            return redirect(url_for("login"))
+        neues_setup = {
+            "maschine": request.form.get("maschine", "").strip()[:80],
+            "muehle": request.form.get("muehle", "").strip()[:80],
+        }
+        speichere_setup(neues_setup)
+        flash("Dein Setup wurde gespeichert.")
+        return redirect(url_for("setup"))
+    return render_template("setup.html", setup=lade_setup())
 
 
 ##### ===== BACKUP =====

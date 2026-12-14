@@ -44,9 +44,9 @@
             {% for eintrag in bezuege %}
                 <li class="bezug">
                     <span class="bezug-text">
-                        <span class="bezug-rezept">{{ eintrag.bezug.dosis }} g → {{ eintrag.bezug.gewicht }} g</span>
+                        <span class="bezug-rezept">{{ eintrag.bezug.dosis|zahl }} g → {{ eintrag.bezug.gewicht|zahl }} g</span>
                         <span class="bezug-details">
-                            {{ eintrag.bezug.datum or "ohne Datum" }}{% if eintrag.bezug.mahlgrad %}, Mahlgrad {{ eintrag.bezug.mahlgrad }}{% endif %}{% if eintrag.bezug.dauer %}, {{ eintrag.bezug.dauer }} s{% endif %}{% if eintrag.bezug.temperatur %}, {{ eintrag.bezug.temperatur }}{% endif %}
+                            {{ eintrag.bezug.datum or "ohne Datum" }}{% if eintrag.bezug.mahlgrad %}, Mahlgrad {{ eintrag.bezug.mahlgrad|zahl }}{% endif %}{% if eintrag.bezug.dauer %}, {{ eintrag.bezug.dauer|zahl }} s{% endif %}{% if eintrag.bezug.temperatur %}, {{ eintrag.bezug.temperatur }}{% endif %}
                         </span>
                         {% if eintrag.bezug.geschmack %}
                             <span class="bezug-details">Geschmack: {{ eintrag.bezug.geschmack|join(", ") }}</span>

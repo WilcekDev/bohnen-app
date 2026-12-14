@@ -12,7 +12,7 @@ from datenbank import tabellen_anlegen, verbinden
 from berater import vorschlag_holen, vorschlag_fuer_anzeige
 from nutzer import anmeldung_pruefen, nutzer_name, nutzer_per_name
 from einstellungen import lade_setup, speichere_setup, MAX_ERKENNTNISSE
-from vergleich import vergleich, rezept_text
+from vergleich import vergleich, rezept_text, zahl_text
 from helfer import rangliste, bester_schnitt, finde_bohne, bewertung_schnitt
 from packung import bild_vorbereiten, packung_lesen, ki_zu_bohne, ki_hinweis
 from formular import (bohne_aus_formular, bohne_zu_formular, bezug_aus_formular,
@@ -27,6 +27,10 @@ app.config["MAX_CONTENT_LENGTH"] = 20 * 1024 * 1024   # Uploads höchstens 20 MB
 app.secret_key = os.environ.get("SECRET_KEY")
 if not app.secret_key:
     raise RuntimeError("SECRET_KEY fehlt: Bitte eine .env-Datei anlegen (siehe README).")
+
+
+# Zahlen in Vorlagen deutsch anzeigen: {{ wert|zahl }} → 17,5   (36.0 → 36)
+app.jinja_env.filters["zahl"] = zahl_text
 
 
 @app.context_processor

@@ -2,6 +2,7 @@
 # Teil 1: Kontext bauen (nur Text, kostet nichts)
 # Teil 2: Claude fragen und die Antwort prüfen
 
+import hashlib
 import json
 import os
 
@@ -52,6 +53,10 @@ Neue Bohne
 
 Wichtig
 - Meine Erkenntnisse im Setup gelten zusätzlich und haben Vorrang vor allgemeinem Wissen.
+- Die Bezüge stehen in der Reihenfolge, in der ich sie EINGETRAGEN habe. Manchmal trage ich ältere
+  Shots nachträglich ein – verlass dich daher nicht blind auf "der letzte ist der neueste".
+  Wichtiger sind Bewertungen und Notizen: War ein Bezug laut Notiz oder Bewertung besser als die
+  anderen, geh von DEM aus und sag das.
 - Bezüge, die offensichtlich Tests oder Tippfehler sind (z. B. 1 s Zeit), ignorierst du
   und sagst das kurz. Übernimm dann auch KEINE Werte aus ihnen (z. B. nicht ihren Mahlgrad).
 - Was nicht im Kontext steht (z. B. Röstgrad), ist eine Annahme. Sag dann "vermutlich".
@@ -194,7 +199,7 @@ def kontext_bauen(bohne, alle_bohnen, setup):
     return "\n".join(teile)
 
 
-def vorschlag_pruefen(daten, anzahl_bezuege):
+def vorschlag_pruefen(daten):
     # Claudes Antwort → sauberes Dict. Wie beim Packungsfoto: KI-Antworten nie blind vertrauen.
     vorschlag = {}
     for feld in ["mahlgrad", "dosis", "gewicht", "dauer"]:
@@ -203,8 +208,6 @@ def vorschlag_pruefen(daten, anzahl_bezuege):
     vorschlag["aenderung"] = text(daten.get("aenderung"))[:200]
     vorschlag["begruendung"] = text(daten.get("begruendung"))[:600]
     vorschlag["datum"] = heute()
-    # Merkt sich, wie viele Bezüge es gab. Kommt ein neuer dazu, ist der Vorschlag veraltet.
-    vorschlag["fuer_bezuege"] = anzahl_bezuege
     return vorschlag
 
 
@@ -227,15 +230,24 @@ def vorschlag_holen(bohne, alle_bohnen, setup):
         arten = [block.type for block in antwort.content]
         raise ValueError(f"Claude hat nicht fertig geantwortet ({antwort.stop_reason}, "
                          f"{antwort.usage.output_tokens} Tokens, Blöcke: {arten}).")
-    return vorschlag_pruefen(json.loads(antwort_text), len(bohne.get("bezuege", [])))
+    vorschlag = vorschlag_pruefen(json.loads(antwort_text))
+    vorschlag["stand"] = stand(bohne)    # Fingerabdruck der Daten, auf denen der Vorschlag beruht
+    return vorschlag
+
+
+def stand(bohne):
+    # "Fingerabdruck" aller Bezüge: ändert sich JEDE Kleinigkeit (neuer Bezug, geänderte
+    # Bewertung oder Notiz, gelöschter Bezug), ändert sich auch der Fingerabdruck.
+    text = json.dumps(bohne.get("bezuege", []), sort_keys=True, ensure_ascii=False)
+    return hashlib.sha256(text.encode("utf-8")).hexdigest()[:16]
 
 
 def vorschlag_aktuell(bohne):
-    # True, wenn es einen Vorschlag gibt und seither kein neuer Bezug dazukam
+    # True, wenn es einen Vorschlag gibt und sich die Bezüge seither NICHT verändert haben
     vorschlag = bohne.get("vorschlag")
     if not vorschlag:
         return False
-    return vorschlag.get("fuer_bezuege") == len(bohne.get("bezuege", []))
+    return vorschlag.get("stand") == stand(bohne)
 
 
 def vorschlag_fuer_anzeige(bohne):

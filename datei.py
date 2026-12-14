@@ -11,18 +11,25 @@ KATEGORIEN = ["duft", "saeure", "suesse", "koerper", "abgang"]
 
 ##### ===== Zeile (Datenbank) → Dict (App) =====
 
+def zahl_schoen(wert):
+    # Die Datenbank liefert Kommazahlen (REAL): 36.0 → 36, 17.5 bleibt 17.5, None bleibt None
+    if isinstance(wert, float) and wert.is_integer():
+        return int(wert)
+    return wert
+
+
 def bezug_aus_zeile(zeile):
     # Die 5 Bewertungs-Spalten werden wieder zu einem Dict (alle oder keine)
     if zeile["duft"] is None:
         bewertung = None
     else:
-        bewertung = {kategorie: zeile[kategorie] for kategorie in KATEGORIEN}
+        bewertung = {kategorie: zahl_schoen(zeile[kategorie]) for kategorie in KATEGORIEN}
     return {
         "datum": zeile["datum"],
-        "dosis": zeile["dosis"],
-        "mahlgrad": zeile["mahlgrad"],
-        "dauer": zeile["dauer"],
-        "gewicht": zeile["gewicht"],
+        "dosis": zahl_schoen(zeile["dosis"]),
+        "mahlgrad": zahl_schoen(zeile["mahlgrad"]),
+        "dauer": zahl_schoen(zeile["dauer"]),
+        "gewicht": zahl_schoen(zeile["gewicht"]),
         "temperatur": zeile["temperatur"],
         "bewertung": bewertung,
         "geschmack": json.loads(zeile["geschmack"]),
@@ -44,7 +51,7 @@ def bohne_aus_zeile(zeile, bezuege):
         "anteile": json.loads(zeile["anteile"]),
         "cupping_notes": json.loads(zeile["cupping_notes"]),
         "muehle": zeile["muehle"],
-        "vorrat_g": zeile["vorrat_g"],
+        "vorrat_g": zahl_schoen(zeile["vorrat_g"]),
         "roester_rezept": json.loads(zeile["roester_rezept"]),
         "bezuege": bezuege,
     }
